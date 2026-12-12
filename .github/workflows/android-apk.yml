@@ -11,6 +11,10 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - 'scripts/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: write
 
 jobs:
   build-apk:
@@ -46,6 +50,18 @@ jobs:
           mkdir -p dist
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/ClipStudioVault-Android.apk
           ls -lh dist/ClipStudioVault-Android.apk
+
+      - name: Publish APK to public GitHub Release (No Login Required)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 dist/ClipStudioVault-Android.apk --clobber
+          else
+            gh release create v1.0.0 dist/ClipStudioVault-Android.apk \
+              --title "Clip Studio Vault v1.0.0 (Android APK)" \
+              --notes "ไฟล์ติดตั้งแอป Android (ClipStudioVault-Android.apk) ดาวน์โหลดและติดตั้งได้ทันทีโดยไม่ต้องล็อกอิน GitHub"
+          fi
 
       - name: Upload ClipStudioVault-Android.apk
         uses: actions/upload-artifact@v4
