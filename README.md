@@ -1,2 +1,45 @@
-# clip-studio-vault
-คลังเก็บรายละเอียดและไฟล์คลิป AI 3 ช็อต (Title, Description, Tags, Script, Voiceover, Prompt ภาพ/Flow, CTA, หัวข้อถัดไป และ Media Vault เชื่อม Google Sheets + Drive)
+# 🎬 Clip Studio Vault — คลังเก็บรายละเอียดและไฟล์คลิป AI (3 ช็อต)
+
+เว็บแอปสำหรับจัดเก็บรายละเอียดการสร้างคลิปวิดีโอ AI และคลังไฟล์สื่อเมื่อผลิตเสร็จ เชื่อมซิงก์ 2 ทางกับ **Google Sheets** และอัปโหลดจัดเก็บไฟล์ลง **Google Drive** แยกโฟลเดอร์ตามแต่ละคลิปอัตโนมัติ
+
+## ✨ ฟีเจอร์หลัก
+
+1. **เก็บรายละเอียดการสร้างคลิปครบทุกองค์ประกอบ**
+   - **ชื่อคลิป (Title)**, **คำอธิบาย (Description)**, **แท็ก (Tags)**, **ลิงก์อ้างอิง / ลิงก์ที่เผยแพร่**
+   - **รายละเอียด 3 ช็อต (ช็อต 1, ช็อต 2, ช็อต 3)** แยกชัดเจนทุกช่อง:
+     - 📝 **บท** (Script)
+     - 🎙️ **พากย์** (Voiceover)
+     - 🖼️ **Prompt ภาพ** (Image Prompt) พร้อมปุ่มคัดลอก 1 คลิก
+     - 🎬 **Prompt Flow** (Flow / Video Prompt) พร้อมปุ่มคัดลอก 1 คลิก
+   - **CTA** (Call to Action) พร้อมปุ่มคัดลอก
+   - **หัวข้อที่แนะนำต่อไป** พร้อมปุ่มกดสร้างโปรเจกต์คลิปใหม่จากหัวข้อนั้นได้ทันที
+2. **วางข้อความจาก AI แยกช่องอัตโนมัติ (Smart Paste)**
+   - ก๊อปปี้ผลลัพธ์จาก Gemini / ChatGPT แล้วกดวางทีเดียว ระบบแยกข้อมูลลง Title, Description, Tags, ช็อต 1–3 (บท / พากย์ / Prompt ภาพ / Prompt Flow), CTA และหัวข้อถัดไปให้อัตโนมัติ
+3. **คลังสื่อเมื่อสร้างเสร็จ (Media Vault — ลิงก์ URL + อัปโหลดตรงขึ้น Google Drive)**
+   - 🎬 **คลิปเต็ม (Full Video)**
+   - 🎞️ **คลิปแยกทั้ง 3 ช็อต** (คลิปช็อต 1 / คลิปช็อต 2 / คลิปช็อต 3)
+   - 🖼️ **ภาพที่เจนได้** (ภาพช็อต 1 / ภาพช็อต 2 / ภาพช็อต 3 + แกลเลอรีภาพเพิ่มเติมไม่จำกัด พร้อมพรีวิวภาพจาก Google Drive)
+   - 📁 **สร้างโฟลเดอร์ Google Drive แยกตามชื่อคลิปอัตโนมัติ** ภายใต้โฟลเดอร์หลัก `Clip Studio Vault`
+   - 🔄 **สแกนดึงไฟล์จากโฟลเดอร์ Drive อัตโนมัติ** (รองรับกรณีไฟล์วิดีโอขนาดใหญ่เกิน 35MB ที่นำไปวางใน Google Drive โดยตรง)
+4. **ใช้งานได้ทั้งออนไลน์และออฟไลน์**
+   - บันทึกแคชในเครื่อง (`localStorage`) ทันที, ซิงก์ 2 ทางกับ Google Sheets, รองรับโหมดสว่าง/มืด, ส่งออก/นำเข้า JSON Backup และติดตั้งลงหน้าจอโฮมมือถือได้ (PWA)
+
+## 🔗 ลิงก์สำคัญที่สร้างไว้ให้แล้ว
+- **เว็บแอป (GitHub Pages):** `https://isaradec16-eng.github.io/clip-studio-vault/`
+- **Google Sheet ฐานข้อมูล:** [คลังเก็บรายละเอียดและไฟล์คลิป AI (Clip Studio Vault)](https://docs.google.com/spreadsheets/d/1JdjYp0A7OkqWpKy9l62azKhpDUunqXotHgenZbGxe5s/edit)
+- **โฟลเดอร์หลักบน Google Drive:** [Clip Studio Vault](https://drive.google.com/drive/folders/1KFXbnW90WrAoBSebFuObQItPO0qGQp2p)
+
+## ⚙️ วิธีเชื่อมต่อ Google Sheets & Google Drive (ทำครั้งเดียว)
+1. เปิด Google Sheet ฐานข้อมูลด้านบน → ไปที่เมนู **ส่วนขยาย (Extensions) → Apps Script**
+2. ลบโค้ดเดิมทั้งหมด แล้วคัดลอกโค้ดจากไฟล์ [`Code.gs`](./Code.gs) ไปวาง แล้วกดบันทึก (**Ctrl+S**)
+3. กดปุ่ม **ทำให้ใช้งานได้ (Deploy)** มุมขวาบน → **การทำให้ใช้งานได้รายการใหม่ (New deployment)**
+4. เลือกประเภทเป็น **เว็บแอป (Web app)**
+   - **ดำเนินการในฐานะ (Execute as):** ฉัน (Me)
+   - **ผู้ที่มีสิทธิ์เข้าถึง (Who has access):** ทุกคน (Anyone)
+5. กด **ทำให้ใช้งานได้ (Deploy)** และกดอนุญาตสิทธิ์ (Authorize access) สำหรับ Google Sheets และ Google Drive
+6. คัดลอก **URL ของเว็บแอป** (ลงท้ายด้วย `/exec`) ไปวางในปุ่ม **เชื่อม Google** มุมขวาบนของเว็บแอป แล้วกดบันทึก
+
+## 📁 โครงสร้างไฟล์
+- `index.html` — หน้าเว็บแอปหลัก (เผยแพร่ผ่าน GitHub Pages)
+- `Code.gs` — สคริปต์ฝั่ง Google Apps Script สำหรับซิงก์ Google Sheets และจัดการโฟลเดอร์/อัปโหลดไฟล์บน Google Drive
+- `manifest.json` & `icon.svg` — ไฟล์ไอคอนและคอนฟิกสำหรับ PWA

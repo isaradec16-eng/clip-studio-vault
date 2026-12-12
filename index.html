@@ -1,0 +1,3429 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1E242B" />
+  <meta name="description" content="คลังเก็บรายละเอียดการสร้างคลิป AI 3 ช็อต (Title, Description, Tags, บท, พากย์, Prompt ภาพ, Prompt Flow, CTA, หัวข้อถัดไป) และช่องเก็บไฟล์คลิปเต็ม คลิปแยก 3 ช็อต และภาพที่เจนได้ เชื่อมต่อ Google Sheets และ Google Drive" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Clip Vault" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Clip Studio Vault — คลังเก็บรายละเอียดและไฟล์คลิป AI 3 ช็อต</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F6F3EE;
+      --bg-subtle: #EDE8DF;
+      --surface: #FFFFFF;
+      --surface-alt: #FAF8F5;
+      --border: #E4DDD2;
+      --border-strong: #CFC6B8;
+      --text: #1B1F24;
+      --text-secondary: #535B66;
+      --text-muted: #7C8490;
+
+      --accent: #C84B31;
+      --accent-hover: #AD3A22;
+      --accent-soft: #FBECE8;
+
+      --shot1: #B45309;
+      --shot1-bg: #FEF4E2;
+      --shot2: #1D4ED8;
+      --shot2-bg: #EBF2FF;
+      --shot3: #0F766E;
+      --shot3-bg: #E6F7F5;
+
+      --success: #256D43;
+      --success-bg: #E6F4EC;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+
+      --header-bg: #1E242B;
+      --header-text: #F8F6F2;
+
+      --shadow-sm: 0 1px 2px rgba(27, 31, 36, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(27, 31, 36, 0.08), 0 2px 6px rgba(27, 31, 36, 0.04);
+      --shadow-lg: 0 20px 44px -12px rgba(27, 31, 36, 0.18);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --font-ui: 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Sarabun', 'Prompt', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111418;
+      --bg-subtle: #181D23;
+      --surface: #1B2027;
+      --surface-alt: #15191F;
+      --border: #2B323C;
+      --border-strong: #3C4654;
+      --text: #F1F3F5;
+      --text-secondary: #B4BDC9;
+      --text-muted: #7F8A99;
+
+      --accent: #E26348;
+      --accent-hover: #EE755B;
+      --accent-soft: rgba(226, 99, 72, 0.16);
+
+      --shot1: #F59E0B;
+      --shot1-bg: rgba(245, 158, 11, 0.14);
+      --shot2: #60A5FA;
+      --shot2-bg: rgba(96, 165, 250, 0.14);
+      --shot3: #2DD4BF;
+      --shot3-bg: rgba(45, 212, 191, 0.14);
+
+      --success: #4ADE80;
+      --success-bg: rgba(74, 222, 128, 0.14);
+      --warning: #FBBF24;
+      --warning-bg: rgba(251, 191, 36, 0.14);
+      --danger: #F87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+
+      --header-bg: #0C0F12;
+      --header-text: #F1F3F5;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      color: var(--header-text);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0 20px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(200, 75, 49, 0.35);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: rgba(248, 246, 242, 0.65);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-header {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(248, 246, 242, 0.9);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn-header:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-header:active {
+      transform: scale(0.98);
+    }
+
+    .btn-header.connected {
+      background: rgba(45, 212, 191, 0.16);
+      border-color: rgba(45, 212, 191, 0.35);
+      color: #99F6E4;
+    }
+
+    .btn-header.icon-only {
+      width: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--accent);
+      color: #FFFFFF;
+      transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
+      box-shadow: 0 2px 6px rgba(200, 75, 49, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    .btn-copy {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-secondary);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-copy.copied {
+      border-color: var(--success);
+      color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: transparent;
+    }
+    .btn-danger:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      min-height: calc(100vh - 64px);
+      max-width: 1560px;
+      margin: 0 auto;
+    }
+
+    /* Sidebar Library */
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 64px);
+      position: sticky;
+      top: 64px;
+    }
+
+    .sidebar-controls {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 38px;
+      padding: 0 32px 0 35px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    .sidebar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .clip-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-item {
+      text-align: left;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clip-item:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .clip-item.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), var(--shadow-sm);
+    }
+
+    .clip-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .clip-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-draft { background: var(--bg-subtle); color: var(--text-secondary); }
+    .status-generating { background: var(--shot1-bg); color: var(--shot1); }
+    .status-editing { background: var(--shot2-bg); color: var(--shot2); }
+    .status-done { background: var(--success-bg); color: var(--success); }
+
+    .clip-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .asset-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .asset-chip {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .asset-chip.ready {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    /* Main Detail Panel */
+    .detail-panel {
+      padding: 24px 28px 64px;
+      min-width: 0;
+    }
+
+    .mobile-back {
+      display: none;
+      margin-bottom: 14px;
+    }
+
+    .empty-state {
+      max-width: 480px;
+      margin: 72px auto;
+      text-align: center;
+      padding: 36px 28px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 16px;
+    }
+
+    .empty-state h2 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      margin-bottom: 20px;
+    }
+
+    /* Production Header */
+    .prod-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .prod-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .prod-title-wrap {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .prod-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .platform-tag {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .prod-title {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .prod-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-select {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Section Tabs */
+    .view-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .view-tab {
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 2px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .view-tab:hover {
+      color: var(--text);
+    }
+
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .view-tab.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Cards & Field Blocks */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .field-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .field-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field-value {
+      font-family: var(--font-body);
+      font-size: 15px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.6;
+    }
+
+    .field-value.mono {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .field-value.empty {
+      color: var(--text-muted);
+      font-style: italic;
+      font-size: 13.5px;
+    }
+
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag-chip {
+      font-size: 12.5px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-body);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tag-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* 3-Shot Section */
+    .shot-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .shot-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+
+    .shot-tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .shot-tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shot-card-header {
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shot-card-header.s1 { background: var(--shot1-bg); }
+    .shot-card-header.s2 { background: var(--shot2-bg); }
+    .shot-card-header.s3 { background: var(--shot3-bg); }
+
+    .shot-badge {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .shot-badge.s1 { color: var(--shot1); }
+    .shot-badge.s2 { color: var(--shot2); }
+    .shot-badge.s3 { color: var(--shot3); }
+
+    .shot-body {
+      padding: 16px 18px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    /* Next Topics List */
+    .topic-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .topic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .topic-text {
+      font-family: var(--font-body);
+      font-size: 15px;
+      flex: 1;
+    }
+
+    /* Media Vault */
+    .drive-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .drive-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .drive-banner-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--success-bg);
+      color: var(--success);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .drive-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .media-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .media-slot {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .media-slot.filled {
+      border-color: rgba(37, 109, 67, 0.35);
+    }
+
+    .media-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .media-slot-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .media-status-dot {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .media-status-dot.ready {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .media-url-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .input-sm {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .input-sm:focus {
+      border-color: var(--accent);
+    }
+
+    .media-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-upload {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .btn-upload:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-upload:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .img-thumb-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .img-thumb-box.has-img {
+      border-style: solid;
+      border-color: var(--border);
+      cursor: zoom-in;
+    }
+
+    .img-thumb-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-preview-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #000;
+      overflow: hidden;
+    }
+
+    .video-preview-frame iframe,
+    .video-preview-frame video {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .extra-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .extra-img-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .extra-img-card-body {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .extra-img-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .add-extra-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 26, 0.62);
+      backdrop-filter: blur(4px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalIn 0.16s ease-out;
+    }
+
+    .modal.modal-sm {
+      max-width: 560px;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .modal-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Form Inputs */
+    .form-section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .form-input, .form-select {
+      font-family: var(--font-ui);
+      font-size: 13.5px;
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 76px;
+      line-height: 1.55;
+    }
+
+    .form-textarea.mono {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .smart-paste-box {
+      background: var(--accent-soft);
+      border: 1px solid rgba(200, 75, 49, 0.25);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shot-editor-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .shot-editor-head {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    .shot-editor-head.s1 { background: var(--shot1-bg); color: var(--shot1); }
+    .shot-editor-head.s2 { background: var(--shot2-bg); color: var(--shot2); }
+    .shot-editor-head.s3 { background: var(--shot3-bg); color: var(--shot3); }
+
+    .shot-editor-grid {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    /* Setup Steps List */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-family: var(--font-body);
+      font-size: 14px;
+      color: var(--text-secondary);
+      padding-left: 18px;
+    }
+
+    .step-list li strong {
+      color: var(--text);
+    }
+
+    .info-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Lightbox */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.88);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lightbox-backdrop.open {
+      display: flex;
+    }
+
+    .lightbox-backdrop img {
+      max-width: 92vw;
+      max-height: 82vh;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: toastIn 0.18s ease-out;
+      max-width: 380px;
+    }
+
+    .toast.success { border-left: 4px solid #22C55E; }
+    .toast.error { border-left: 4px solid #EF4444; }
+    .toast.info { border-left: 4px solid #38BDF8; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 310px 1fr;
+      }
+      .media-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .topbar {
+        padding: 0 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .hide-sm {
+        display: none !important;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        height: auto;
+        min-height: calc(100vh - 64px);
+        position: static;
+        border-right: none;
+      }
+      .workspace.mobile-detail .sidebar {
+        display: none;
+      }
+      .workspace:not(.mobile-detail) .detail-panel {
+        display: none;
+      }
+      .detail-panel {
+        padding: 16px 14px 64px;
+      }
+      .mobile-back {
+        display: inline-flex;
+      }
+      .shot-body,
+      .shot-editor-grid,
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .toast-container {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Studio Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/>
+          <path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/>
+          <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Clip Studio Vault</h1>
+        <div class="brand-sub">คลังเก็บรายละเอียด 3 ช็อต &amp; ไฟล์คลิป AI</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btn-sync-modal" class="btn-header" onclick="openSyncModal()" title="เชื่อมต่อ Google Sheets & Google Drive">
+        <svg id="sync-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+        </svg>
+        <span id="sync-status-text" class="hide-sm">เชื่อม Google</span>
+      </button>
+
+      <button id="btn-sync-now" class="btn-header icon-only" onclick="syncFromCloud(true)" title="ดึงข้อมูลล่าสุดจาก Google Sheets" style="display:none;">
+        <svg id="sync-refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+        </svg>
+      </button>
+
+      <button class="btn-header icon-only" onclick="openBackupModal()" title="สำรอง / นำเข้าข้อมูล JSON">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+        </svg>
+      </button>
+
+      <button id="btn-theme" class="btn-header icon-only" onclick="toggleTheme()" title="สลับโหมดสว่าง / มืด">
+        <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+      </button>
+
+      <button id="btn-new-clip" class="btn-primary" onclick="openEditor()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/>
+        </svg>
+        <span>เพิ่มคลิปใหม่</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="workspace" class="workspace">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-controls">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input id="search-input" type="search" class="search-input" placeholder="ค้นหาชื่อคลิป, แท็ก, บท, Prompt..." oninput="renderList()" />
+        </div>
+        <div id="filter-pills" class="filter-pills"></div>
+        <div class="sidebar-meta">
+          <span id="clip-count-label">0 คลิป</span>
+          <span id="last-sync-label">บันทึกในเครื่อง</span>
+        </div>
+      </div>
+
+      <div id="clip-list" class="clip-list"></div>
+    </aside>
+
+    <!-- Right Detail Workspace -->
+    <section id="detail-panel" class="detail-panel"></section>
+  </main>
+
+  <!-- Hidden Reusable File Inputs for Drive Uploads -->
+  <input id="hidden-file-input" type="file" style="display:none" />
+
+  <!-- Add / Edit Clip Modal -->
+  <div id="editor-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editor-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="editor-modal-title">เพิ่มรายละเอียดคลิปใหม่</h2>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="toggleSmartPaste()" style="height:32px;font-size:12.5px;">
+            ✨ วางจาก AI แยกช่องอัตโนมัติ
+          </button>
+          <button type="button" class="btn-ghost" onclick="closeEditor()" aria-label="ปิดหน้าต่าง">✕</button>
+        </div>
+      </div>
+
+      <form id="clip-form" class="modal-body" onsubmit="saveClipForm(event)">
+        <input type="hidden" id="f-id" />
+
+        <!-- Smart Paste Panel -->
+        <div id="smart-paste-panel" class="smart-paste-box" style="display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <strong style="font-size:13px;color:var(--accent);">✨ Smart Paste — วางข้อความจาก Gemini / ChatGPT แล้วแยกช่องให้อัตโนมัติ</strong>
+            <button type="button" class="btn-ghost" onclick="toggleSmartPaste()">ซ่อน</button>
+          </div>
+          <textarea id="smart-paste-input" class="form-textarea" style="min-height:110px;background:var(--surface);" placeholder="วางข้อความที่มี ชื่อคลิป (Title):, คำอธิบาย (Description):, แท็ก (Tags):, ช็อต 1-3 (📝 บท:, 🎙️ พากย์:, Prompt ภาพ:, Prompt Flow:), CTA:, หัวข้อที่แนะนำต่อไป: ลงที่นี่..."></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-secondary" onclick="document.getElementById('smart-paste-input').value=''">ล้างข้อความ</button>
+            <button type="button" class="btn-primary" onclick="runSmartPaste()">แยกข้อมูลลงช่องอัตโนมัติ</button>
+          </div>
+        </div>
+
+        <!-- Core Metadata -->
+        <div class="form-section-title">
+          <span>1. ข้อมูลหลักของคลิป</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-title">ชื่อคลิป (Title) *</label>
+          <input id="f-title" type="text" class="form-input" required placeholder="เช่น 3 นิสัยเล็กๆ ที่ทำให้ห้องดูแพงขึ้นทันที" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="f-status">สถานะงาน</label>
+            <select id="f-status" class="form-select">
+              <option value="ร่าง">ร่าง</option>
+              <option value="กำลังสร้างช็อต">กำลังสร้างช็อต</option>
+              <option value="ตัดต่อ/รอลง">ตัดต่อ/รอลง</option>
+              <option value="เสร็จสมบูรณ์">เสร็จสมบูรณ์</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-platform">แพลตฟอร์ม</label>
+            <select id="f-platform" class="form-select">
+              <option value="YouTube Shorts">YouTube Shorts</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Reels">Reels</option>
+              <option value="YouTube">YouTube</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-description">คำอธิบาย (Description)</label>
+          <textarea id="f-description" class="form-textarea" placeholder="คำอธิบายใต้คลิป / แคปชั่น..."></textarea>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="f-tags">แท็ก (Tags)</label>
+            <input id="f-tags" type="text" class="form-input" placeholder="เช่น #AIvideo, #แต่งบ้าน, #shorts (คั่นด้วย , หรือ #)" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="f-sourceLink">ลิงก์อ้างอิง / ลิงก์ที่ลงคลิปแล้ว</label>
+            <input id="f-sourceLink" type="url" class="form-input" placeholder="https://..." />
+          </div>
+        </div>
+
+        <!-- 3 Shots Section -->
+        <div class="form-section-title" style="margin-top:4px;">
+          <span>2. รายละเอียดการสร้างสำหรับ 3 ช็อต</span>
+          <span style="font-size:11.5px;font-weight:500;color:var(--text-muted);">📝 บท • 🎙️ พากย์ • Prompt ภาพ • Prompt Flow</span>
+        </div>
+
+        <!-- Shot 1 -->
+        <div class="shot-editor-card">
+          <div class="shot-editor-head s1">ช็อตที่ 1 (Shot 1 — Hook / เปิดเรื่อง)</div>
+          <div class="shot-editor-grid">
+            <div class="form-group">
+              <label class="form-label" for="f-s1-script">📝 บท (ช็อต 1)</label>
+              <textarea id="f-s1-script" class="form-textarea" placeholder="รายละเอียดฉาก การเคลื่อนไหว หรือข้อความขึ้นจอ..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s1-voiceover">🎙️ พากย์ (ช็อต 1)</label>
+              <textarea id="f-s1-voiceover" class="form-textarea" placeholder="บทพูด / เสียงพากย์สำหรับช็อต 1..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s1-imagePrompt">🖼️ Prompt ภาพ (ช็อต 1)</label>
+              <textarea id="f-s1-imagePrompt" class="form-textarea mono" placeholder="Prompt สำหรับเจนภาพนิ่งช็อต 1..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s1-flowPrompt">🎬 Prompt Flow (ช็อต 1)</label>
+              <textarea id="f-s1-flowPrompt" class="form-textarea mono" placeholder="Prompt สำหรับสร้างวิดีโอใน Google Flow / Veo ช็อต 1..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shot 2 -->
+        <div class="shot-editor-card">
+          <div class="shot-editor-head s2">ช็อตที่ 2 (Shot 2 — เนื้อหาหลัก / พัฒนาเรื่อง)</div>
+          <div class="shot-editor-grid">
+            <div class="form-group">
+              <label class="form-label" for="f-s2-script">📝 บท (ช็อต 2)</label>
+              <textarea id="f-s2-script" class="form-textarea" placeholder="รายละเอียดฉาก การเคลื่อนไหว หรือข้อความขึ้นจอ..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s2-voiceover">🎙️ พากย์ (ช็อต 2)</label>
+              <textarea id="f-s2-voiceover" class="form-textarea" placeholder="บทพูด / เสียงพากย์สำหรับช็อต 2..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s2-imagePrompt">🖼️ Prompt ภาพ (ช็อต 2)</label>
+              <textarea id="f-s2-imagePrompt" class="form-textarea mono" placeholder="Prompt สำหรับเจนภาพนิ่งช็อต 2..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s2-flowPrompt">🎬 Prompt Flow (ช็อต 2)</label>
+              <textarea id="f-s2-flowPrompt" class="form-textarea mono" placeholder="Prompt สำหรับสร้างวิดีโอใน Google Flow / Veo ช็อต 2..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shot 3 -->
+        <div class="shot-editor-card">
+          <div class="shot-editor-head s3">ช็อตที่ 3 (Shot 3 — บทสรุป / ปิดคลิป)</div>
+          <div class="shot-editor-grid">
+            <div class="form-group">
+              <label class="form-label" for="f-s3-script">📝 บท (ช็อต 3)</label>
+              <textarea id="f-s3-script" class="form-textarea" placeholder="รายละเอียดฉาก การเคลื่อนไหว หรือข้อความขึ้นจอ..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s3-voiceover">🎙️ พากย์ (ช็อต 3)</label>
+              <textarea id="f-s3-voiceover" class="form-textarea" placeholder="บทพูด / เสียงพากย์สำหรับช็อต 3..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s3-imagePrompt">🖼️ Prompt ภาพ (ช็อต 3)</label>
+              <textarea id="f-s3-imagePrompt" class="form-textarea mono" placeholder="Prompt สำหรับเจนภาพนิ่งช็อต 3..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="f-s3-flowPrompt">🎬 Prompt Flow (ช็อต 3)</label>
+              <textarea id="f-s3-flowPrompt" class="form-textarea mono" placeholder="Prompt สำหรับสร้างวิดีโอใน Google Flow / Veo ช็อต 3..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA & Next Topics -->
+        <div class="form-section-title" style="margin-top:4px;">
+          <span>3. CTA และหัวข้อที่แนะนำต่อไป</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-cta">CTA (Call to Action)</label>
+          <textarea id="f-cta" class="form-textarea" style="min-height:60px;" placeholder="เช่น กดติดตามและคอมเมนต์ว่าชอบช็อตไหนมากที่สุด!"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="f-nextTopics">หัวข้อที่แนะนำต่อไป (ใส่บรรทัดละ 1 หัวข้อ เพื่อกดสร้างคลิปใหม่ได้ทันที)</label>
+          <textarea id="f-nextTopics" class="form-textarea" placeholder="1. จัดไฟห้องนอนงบประหยัด&#10;2. ไอเดียโต๊ะทำงานมินิมอล&#10;3. โทนสีที่ทำให้ห้องดูกว้างขึ้น"></textarea>
+        </div>
+      </form>
+
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--text-muted);">หมายเหตุ: ช่องเก็บคลิปเต็ม / 3 ช็อต / ภาพที่เจนได้ สามารถเพิ่มและอัปโหลดขึ้น Drive ได้ทันทีในแท็บ "คลังสื่อที่สร้างเสร็จ"</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="closeEditor()">ยกเลิก</button>
+          <button type="submit" form="clip-form" class="btn-primary">บันทึกรายละเอียดคลิป</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Sheets & Drive Sync Modal -->
+  <div id="sync-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h2 id="sync-modal-title">เชื่อมต่อ Google Sheets &amp; Google Drive</h2>
+        <button type="button" class="btn-ghost" onclick="closeSyncModal()" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          <div style="font-weight:600;color:var(--text);margin-bottom:6px;">ลิงก์ฐานข้อมูลที่เตรียมไว้ให้แล้ว:</div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <a href="https://docs.google.com/spreadsheets/d/1JdjYp0A7OkqWpKy9l62azKhpDUunqXotHgenZbGxe5s/edit" target="_blank" rel="noopener">📊 เปิด Google Sheet: คลังเก็บรายละเอียดและไฟล์คลิป AI ↗</a>
+            <a href="https://drive.google.com/drive/folders/1KFXbnW90WrAoBSebFuObQItPO0qGQp2p" target="_blank" rel="noopener">📁 เปิดโฟลเดอร์ Google Drive: Clip Studio Vault ↗</a>
+            <a href="https://github.com/isaradec16-eng/clip-studio-vault/blob/main/Code.gs" target="_blank" rel="noopener">📄 ดูโค้ด Code.gs สำหรับนำไปวางใน Apps Script ↗</a>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="sync-url-input">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
+          <input id="sync-url-input" type="url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="sync-pin-input">รหัส PIN (ถ้าตั้งไว้ใน Code.gs — ไม่ตั้งให้ปล่อยว่าง)</label>
+          <input id="sync-pin-input" type="password" class="form-input" placeholder="ปล่อยว่างหากไม่ได้ตั้ง PIN" />
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="saveSyncConfig()" style="flex:1;">ทดสอบและเชื่อมต่อ</button>
+          <button type="button" class="btn-secondary" onclick="pushAllToCloud()">ส่งข้อมูลทั้งหมดขึ้น Sheet</button>
+          <button type="button" class="btn-secondary btn-danger" onclick="disconnectCloud()">ตัดการเชื่อมต่อ</button>
+        </div>
+
+        <details style="margin-top:4px;">
+          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);">วิธีตั้งค่า Apps Script (ทำครั้งแรกครั้งเดียว ~2 นาที)</summary>
+          <ol class="step-list" style="margin-top:10px;">
+            <li>เปิด Google Sheet ด้านบน แล้วไปที่เมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong></li>
+            <li>ลบโค้ดเดิมทั้งหมด แล้วคัดลอกโค้ดจากไฟล์ <strong>Code.gs</strong> มาวาง แล้วกดบันทึก (Ctrl+S)</li>
+            <li>กด <strong>ทำให้ใช้งานได้ (Deploy) → การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong></li>
+            <li>เลือกประเภทเป็น <strong>เว็บแอป (Web app)</strong> ตั้งค่า <strong>ดำเนินการในฐานะ: ฉัน (Me)</strong> และ <strong>ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน (Anyone)</strong> แล้วกด Deploy พร้อมอนุญาตสิทธิ์ Sheets &amp; Drive</li>
+            <li>นำ <strong>URL ของเว็บแอป (/exec)</strong> มาวางในช่องด้านบนแล้วกด <strong>ทดสอบและเชื่อมต่อ</strong></li>
+          </ol>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Import Modal -->
+  <div id="backup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <h2 id="backup-modal-title">สำรอง &amp; นำเข้าข้อมูล (JSON)</h2>
+        <button type="button" class="btn-ghost" onclick="closeBackupModal()" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-family:var(--font-body);font-size:14.5px;color:var(--text-secondary);">
+          ส่งออกข้อมูลคลิปทั้งหมดเป็นไฟล์ JSON เพื่อเก็บสำรองไว้ในเครื่อง หรือนำเข้าไฟล์ JSON เดิมกลับมาใช้งานได้ทุกเมื่อ
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="exportJsonBackup()" style="flex:1;">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+          <label class="btn-secondary" style="flex:1;cursor:pointer;">
+            นำเข้าไฟล์ (.json)
+            <input type="file" accept="application/json,.json" style="display:none" onchange="importJsonBackup(event)" />
+          </label>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:12.5px;color:var(--text-muted);">ต้องการโหลดคลิปตัวอย่างกลับมาดูโครงสร้าง?</span>
+          <button type="button" class="btn-secondary" onclick="loadSampleClip()">เพิ่มคลิปตัวอย่าง 1 รายการ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox-backdrop" onclick="closeLightbox(event)">
+    <img id="lightbox-img" src="" alt="ภาพที่เจนได้" />
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span id="lightbox-caption" style="color:#fff;font-size:13px;"></span>
+      <a id="lightbox-open" href="#" target="_blank" rel="noopener" class="btn-header">เปิดต้นฉบับ ↗</a>
+      <button type="button" class="btn-header" onclick="closeLightbox()">ปิด</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'clip_studio_vault_records_v1';
+    const CONFIG_KEY = 'clip_studio_vault_config_v1';
+    const THEME_KEY = 'clip_studio_vault_theme_v1';
+    const MAX_DIRECT_UPLOAD_MB = 35;
+
+    const STATUS_LIST = ['ร่าง', 'กำลังสร้างช็อต', 'ตัดต่อ/รอลง', 'เสร็จสมบูรณ์'];
+    const STATUS_CLASS = {
+      'ร่าง': 'status-draft',
+      'กำลังสร้างช็อต': 'status-generating',
+      'ตัดต่อ/รอลง': 'status-editing',
+      'เสร็จสมบูรณ์': 'status-done'
+    };
+
+    let state = {
+      records: [],
+      selectedId: null,
+      activeFilter: 'ทั้งหมด',
+      activeTab: 'details', // 'details' | 'media'
+      activeShotFilter: 'all', // 'all' | '0' | '1' | '2'
+      openVideoPreviews: {},
+      config: { apiUrl: '', apiPin: '' },
+      uploadingSlot: null
+    };
+
+    function createEmptyClip(prefillTitle = '') {
+      const now = formatNow();
+      return {
+        id: 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        createdAt: now,
+        updatedAt: now,
+        status: 'ร่าง',
+        platform: 'YouTube Shorts',
+        title: prefillTitle,
+        description: '',
+        tags: '',
+        sourceLink: '',
+        shots: [
+          { script: '', voiceover: '', imagePrompt: '', flowPrompt: '' },
+          { script: '', voiceover: '', imagePrompt: '', flowPrompt: '' },
+          { script: '', voiceover: '', imagePrompt: '', flowPrompt: '' }
+        ],
+        cta: '',
+        nextTopics: '',
+        driveFolderUrl: '',
+        driveFolderId: '',
+        media: {
+          fullVideo: '',
+          shot1Video: '',
+          shot2Video: '',
+          shot3Video: '',
+          shot1Image: '',
+          shot2Image: '',
+          shot3Image: '',
+          extraImages: []
+        }
+      };
+    }
+
+    function createDemoClip() {
+      const now = formatNow();
+      return {
+        id: 'clip_demo_001',
+        createdAt: now,
+        updatedAt: now,
+        status: 'กำลังสร้างช็อต',
+        platform: 'YouTube Shorts',
+        title: '3 วินาทีเปลี่ยนมุมห้องธรรมดา ให้ดูอบอุ่นเหมือนคาเฟ่ญี่ปุ่น',
+        description: 'ลองเปลี่ยนแค่แสงไฟ โทนไม้ และต้นไม้เล็กๆ 1 กระถาง มุมห้องเดิมจะน่านั่งขึ้นทันทีแบบไม่ต้องรีโนเวทใหญ่!',
+        tags: '#แต่งห้องมินิมอล, #ไอเดียแต่งบ้าน, #คาเฟ่ญี่ปุ่น, #AIVideo, #Shorts',
+        sourceLink: '',
+        shots: [
+          {
+            script: 'เปิดฉากด้วยมุมห้องเปล่าโทนเย็น แสงแดดตอนเช้าสาดเข้าหน้าต่าง จากนั้นค่อยๆ แพนกล้องเข้าใกล้โต๊ะไม้เรียบๆ',
+            voiceover: 'รู้ไหมครับ แค่เปลี่ยน 3 อย่างเล็กๆ ห้องธรรมดาของคุณก็กลายเป็นคาเฟ่ญี่ปุ่นได้ทันที',
+            imagePrompt: 'Minimalist Japanese apartment corner at morning, soft cool natural light through sheer curtain, plain wooden desk, photorealistic, architectural photography, 9:16 vertical, 8k',
+            flowPrompt: 'Slow cinematic push-in toward the wooden desk as morning sunlight softly moves across the wall, calm atmosphere, natural handheld motion, 9:16'
+          },
+          {
+            script: 'ตัดภาพมาที่โคมไฟตั้งโต๊ะแสงวอร์มไวท์เปิดสว่างขึ้น พร้อมแก้วกาแฟดริปมีไอน้ำลอยเบาๆ และต้นไทรใบสักวางมุมห้อง',
+            voiceover: 'อย่างแรกคือไฟวอร์มไวท์อบอุ่น ตามด้วยมุมกาแฟหอมๆ และสีเขียวจากต้นไม้สักหนึ่งกระถาง',
+            imagePrompt: 'Cozy Japanese cafe style room corner, warm 2700K table lamp glowing, ceramic pour-over coffee mug with gentle steam, small indoor fiddle leaf fig plant, warm oak textures, photorealistic, 9:16 vertical',
+            flowPrompt: 'Gentle dolly slide right showing warm lamp light turning on, subtle steam rising smoothly from the coffee mug, soft shallow depth of field, 9:16'
+          },
+          {
+            script: 'ภาพมุมกว้างเห็นทั้งมุมห้องที่อบอุ่นสมบูรณ์แบบ บรรยากาศสงบเงียบเหมาะกับการพักผ่อนและอ่านหนังสือ',
+            voiceover: 'แค่นี้ก็ได้มุมพักใจที่อยากกลับบ้านมานั่งทุกวันแล้วครับ ลองเอาไปปรับใช้กันดูนะ',
+            imagePrompt: 'Wide vertical shot of completed warm Japanese minimalist living corner, glowing table lamp, wooden shelf with books, indoor plant, cozy golden hour ambiance, architectural digest style, 9:16',
+            flowPrompt: 'Slow smooth pull-back revealing the entire cozy Japanese cafe-style corner bathed in warm afternoon glow, peaceful cinematic finish, 9:16'
+          }
+        ],
+        cta: 'ถ้าชอบไอเดียแต่งห้องโทนอบอุ่นแบบนี้ กดติดตามไว้ได้เลย และคอมเมนต์บอกหน่อยว่าอยากให้จัดมุมไหนต่อ!',
+        nextTopics: 'จัดโต๊ะทำงานมินิมอลงบไม่เกิน 1,500 บาท\nเลือกอุณหภูมิแสงไฟห้องนอนให้หลับสบายขึ้น\n5 ต้นไม้ฟอกอากาศที่เลี้ยงในห้องแอร์รอดง่ายที่สุด',
+        driveFolderUrl: '',
+        driveFolderId: '',
+        media: {
+          fullVideo: '',
+          shot1Video: '',
+          shot2Video: '',
+          shot3Video: '',
+          shot1Image: '',
+          shot2Image: '',
+          shot3Image: '',
+          extraImages: []
+        }
+      };
+    }
+
+    function formatNow() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeRecord(raw) {
+      const base = createEmptyClip();
+      const shots = Array.isArray(raw.shots) ? raw.shots : [];
+      const media = raw.media || {};
+      return {
+        ...base,
+        ...raw,
+        shots: [0, 1, 2].map((i) => ({
+          script: String((shots[i] && shots[i].script) || ''),
+          voiceover: String((shots[i] && shots[i].voiceover) || ''),
+          imagePrompt: String((shots[i] && shots[i].imagePrompt) || ''),
+          flowPrompt: String((shots[i] && shots[i].flowPrompt) || '')
+        })),
+        media: {
+          fullVideo: String(media.fullVideo || ''),
+          shot1Video: String(media.shot1Video || ''),
+          shot2Video: String(media.shot2Video || ''),
+          shot3Video: String(media.shot3Video || ''),
+          shot1Image: String(media.shot1Image || ''),
+          shot2Image: String(media.shot2Image || ''),
+          shot3Image: String(media.shot3Image || ''),
+          extraImages: Array.isArray(media.extraImages) ? media.extraImages.map((item) => {
+            if (typeof item === 'string') return { name: '', url: item };
+            return { name: String(item.name || ''), url: String(item.url || '') };
+          }).filter((x) => x.url) : []
+        }
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const savedCfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
+        if (savedCfg && typeof savedCfg === 'object') {
+          state.config = { apiUrl: savedCfg.apiUrl || '', apiPin: savedCfg.apiPin || '' };
+        }
+      } catch (e) {}
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length > 0) {
+          state.records = saved.map(normalizeRecord);
+        } else if (saved === null) {
+          state.records = [createDemoClip()];
+          saveLocalRecords();
+        }
+      } catch (e) {
+        state.records = [createDemoClip()];
+      }
+
+      if (state.records.length > 0) {
+        state.selectedId = state.records[0].id;
+      }
+
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      updateThemeIcon();
+    }
+
+    function saveLocalRecords() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+    }
+
+    function saveLocalConfig() {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
+    }
+
+    /* Theme */
+    function toggleTheme() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      if (isDark) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem(THEME_KEY, 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem(THEME_KEY, 'dark');
+      }
+      updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const icon = document.getElementById('theme-icon');
+      if (!icon) return;
+      icon.innerHTML = isDark
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+        : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+    }
+
+    /* Toast */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        el.style.transition = 'all 0.2s';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    /* Clipboard */
+    async function copyText(text, btnEl) {
+      if (!text || !String(text).trim()) {
+        showToast('ยังไม่มีข้อความให้คัดลอก', 'info');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btnEl) {
+          const orig = btnEl.innerHTML;
+          btnEl.classList.add('copied');
+          btnEl.textContent = '✓ คัดลอกแล้ว';
+          setTimeout(() => {
+            btnEl.classList.remove('copied');
+            btnEl.innerHTML = orig;
+          }, 1500);
+        }
+        showToast('คัดลอกลงคลิปบอร์ดแล้ว', 'success');
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('คัดลอกลงคลิปบอร์ดแล้ว', 'success');
+      }
+    }
+
+    /* Google Drive & Media Preview Helpers */
+    function extractDriveFileId(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      let m = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      m = s.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      m = s.match(/drive\.google\.com\/uc\?(?:export=[^&]+&)?id=([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      m = s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      if (m) return m[1];
+      return '';
+    }
+
+    function getImagePreviewUrl(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      const driveId = extractDriveFileId(s);
+      if (driveId) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w800`;
+      }
+      return s;
+    }
+
+    function getVideoEmbedHtml(url) {
+      const s = String(url || '').trim();
+      if (!s) return '';
+      const driveId = extractDriveFileId(s);
+      if (driveId) {
+        return `<iframe src="https://drive.google.com/file/d/${driveId}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }
+      const ytMatch = s.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        return `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      if (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(s)) {
+        return `<video src="${escapeHtml(s)}" controls playsinline></video>`;
+      }
+      return `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:13px;padding:16px;text-align:center;">
+        ลิงก์นี้ไม่รองรับการเล่นฝังในหน้าเว็บ กดปุ่ม "เปิด" เพื่อรับชมในแท็บใหม่
+      </div>`;
+    }
+
+    function countMediaAssets(clip) {
+      const m = clip.media || {};
+      const videos = [m.fullVideo, m.shot1Video, m.shot2Video, m.shot3Video].filter(Boolean).length;
+      const images = [m.shot1Image, m.shot2Image, m.shot3Image].filter(Boolean).length + (m.extraImages ? m.extraImages.length : 0);
+      const coreFilled = [m.fullVideo, m.shot1Video, m.shot2Video, m.shot3Video, m.shot1Image, m.shot2Image, m.shot3Image].filter(Boolean).length;
+      return { videos, images, coreFilled, totalFilled: videos + images };
+    }
+
+    function parseTags(tagStr) {
+      return String(tagStr || '')
+        .split(/[,;\n]+/)
+        .flatMap((part) => {
+          const trimmed = part.trim();
+          if (!trimmed) return [];
+          // Handle space-separated #tags if no commas were used
+          if (trimmed.includes('#') && trimmed.split('#').length > 2) {
+            return trimmed.split(/\s+/).filter(Boolean);
+          }
+          return [trimmed];
+        })
+        .map((t) => t.trim())
+        .filter(Boolean);
+    }
+
+    /* Render Filters & Sidebar List */
+    function renderFilters() {
+      const counts = { 'ทั้งหมด': state.records.length };
+      STATUS_LIST.forEach((st) => {
+        counts[st] = state.records.filter((r) => r.status === st).length;
+      });
+      const container = document.getElementById('filter-pills');
+      container.innerHTML = ['ทั้งหมด', ...STATUS_LIST].map((st) => `
+        <button class="pill ${state.activeFilter === st ? 'active' : ''}" onclick="setFilter('${escapeHtml(st)}')">
+          ${escapeHtml(st)} (${counts[st] || 0})
+        </button>
+      `).join('');
+    }
+
+    function setFilter(filter) {
+      state.activeFilter = filter;
+      renderFilters();
+      renderList();
+    }
+
+    function getFilteredRecords() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      return state.records.filter((rec) => {
+        if (state.activeFilter !== 'ทั้งหมด' && rec.status !== state.activeFilter) return false;
+        if (!q) return true;
+        const haystack = [
+          rec.title,
+          rec.description,
+          rec.tags,
+          rec.platform,
+          rec.cta,
+          rec.nextTopics,
+          rec.sourceLink,
+          ...(rec.shots || []).flatMap((s) => [s.script, s.voiceover, s.imagePrompt, s.flowPrompt])
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('clip-list');
+      const filtered = getFilteredRecords();
+      document.getElementById('clip-count-label').textContent = `${filtered.length} คลิป`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div style="text-align:center;padding:36px 16px;color:var(--text-muted);font-size:13.5px;">
+            ไม่พบคลิปที่ตรงกับเงื่อนไข<br/>
+            <button class="btn-secondary" style="margin-top:12px;" onclick="openEditor()">+ สร้างคลิปใหม่</button>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((rec) => {
+        const isActive = rec.id === state.selectedId;
+        const m = rec.media || {};
+        const imgCount = [m.shot1Image, m.shot2Image, m.shot3Image].filter(Boolean).length + (m.extraImages ? m.extraImages.length : 0);
+        const statusCls = STATUS_CLASS[rec.status] || 'status-draft';
+        return `
+          <button class="clip-item ${isActive ? 'active' : ''}" onclick="selectClip('${escapeHtml(rec.id)}')">
+            <div class="clip-item-top">
+              <div class="clip-item-title">${escapeHtml(rec.title || '(ยังไม่มีชื่อคลิป)')}</div>
+              <span class="status-badge ${statusCls}">${escapeHtml(rec.status || 'ร่าง')}</span>
+            </div>
+            <div class="asset-dots">
+              <span class="asset-chip ${m.fullVideo ? 'ready' : ''}">เต็ม</span>
+              <span class="asset-chip ${m.shot1Video ? 'ready' : ''}">ช1</span>
+              <span class="asset-chip ${m.shot2Video ? 'ready' : ''}">ช2</span>
+              <span class="asset-chip ${m.shot3Video ? 'ready' : ''}">ช3</span>
+              <span class="asset-chip ${imgCount > 0 ? 'ready' : ''}">ภาพ ${imgCount}</span>
+            </div>
+            <div class="clip-item-meta">
+              <span>${escapeHtml(rec.platform || 'YouTube Shorts')}</span>
+              <span>${escapeHtml((rec.updatedAt || rec.createdAt || '').slice(0, 10))}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectClip(id) {
+      state.selectedId = id;
+      state.openVideoPreviews = {};
+      document.getElementById('workspace').classList.add('mobile-detail');
+      renderList();
+      renderDetail();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToListMobile() {
+      document.getElementById('workspace').classList.remove('mobile-detail');
+    }
+
+    function setDetailTab(tab) {
+      state.activeTab = tab;
+      renderDetail();
+    }
+
+    function setShotFilter(val) {
+      state.activeShotFilter = val;
+      renderDetail();
+    }
+
+    function getSelectedClip() {
+      return state.records.find((r) => r.id === state.selectedId) || null;
+    }
+
+    /* Render Detail Workspace */
+    function renderDetail() {
+      const panel = document.getElementById('detail-panel');
+      const clip = getSelectedClip();
+
+      if (!clip) {
+        panel.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/>
+                <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+              </svg>
+            </div>
+            <h2>เริ่มเก็บรายละเอียดคลิป AI ของคุณ</h2>
+            <p>เก็บครบทั้งชื่อคลิป, คำอธิบาย, แท็ก, บท/พากย์/Prompt ภาพ/Prompt Flow สำหรับ 3 ช็อต, CTA, หัวข้อแนะนำต่อไป และไฟล์คลิป/ภาพที่เจนได้ในที่เดียว</p>
+            <button class="btn-primary" onclick="openEditor()">+ สร้างรายละเอียดคลิปแรก</button>
+          </div>
+        `;
+        return;
+      }
+
+      const assets = countMediaAssets(clip);
+
+      panel.innerHTML = `
+        <button class="btn-secondary mobile-back" onclick="backToListMobile()">← กลับหน้ารายการคลิป</button>
+
+        <div class="prod-header">
+          <div class="prod-header-top">
+            <div class="prod-title-wrap">
+              <div class="prod-eyebrow">
+                <span class="platform-tag">${escapeHtml(clip.platform || 'YouTube Shorts')}</span>
+                <span>สร้างเมื่อ ${escapeHtml(clip.createdAt || '-')}</span>
+                ${clip.updatedAt ? `<span>• อัปเดต ${escapeHtml(clip.updatedAt)}</span>` : ''}
+              </div>
+              <h2 class="prod-title">${escapeHtml(clip.title || '(ยังไม่มีชื่อคลิป)')}</h2>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <button class="btn-copy" onclick="copyText(getSelectedClip().title, this)">คัดลอกชื่อคลิป</button>
+                <button class="btn-copy" onclick="copyFullPackage(this)">คัดลอกแพ็กเกจทั้งหมด</button>
+                ${clip.driveFolderUrl ? `<a class="btn-copy" href="${escapeHtml(clip.driveFolderUrl)}" target="_blank" rel="noopener">📁 โฟลเดอร์ Drive ↗</a>` : ''}
+              </div>
+            </div>
+
+            <div class="prod-actions">
+              <select class="status-select" aria-label="เปลี่ยนสถานะ" onchange="quickChangeStatus(this.value)">
+                ${STATUS_LIST.map((st) => `<option value="${escapeHtml(st)}" ${clip.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+              </select>
+              <button class="btn-secondary" onclick="openEditor('${escapeHtml(clip.id)}')">✏️ แก้ไข</button>
+              <button class="btn-secondary" onclick="duplicateClip('${escapeHtml(clip.id)}')" title="ทำสำเนาคลิปนี้">คัดลอกชุด</button>
+              <button class="btn-secondary btn-danger" onclick="deleteClip('${escapeHtml(clip.id)}')" title="ลบคลิปนี้">ลบ</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="view-tabs">
+          <button class="view-tab ${state.activeTab === 'details' ? 'active' : ''}" onclick="setDetailTab('details')">
+            📋 รายละเอียด &amp; 3 ช็อต
+          </button>
+          <button class="view-tab ${state.activeTab === 'media' ? 'active' : ''}" onclick="setDetailTab('media')">
+            🎬 คลังสื่อที่สร้างเสร็จ
+            <span class="tab-count">${assets.coreFilled}/7 หลัก${clip.media.extraImages.length ? ` +${clip.media.extraImages.length}` : ''}</span>
+          </button>
+        </div>
+
+        ${state.activeTab === 'details' ? renderDetailsTab(clip) : renderMediaTab(clip)}
+      `;
+    }
+
+    function renderDetailsTab(clip) {
+      const tags = parseTags(clip.tags);
+      const topics = String(clip.nextTopics || '')
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^[\s•\-*\d.)]+/, '').trim())
+        .filter(Boolean);
+
+      const shotIndices = state.activeShotFilter === 'all' ? [0, 1, 2] : [Number(state.activeShotFilter)];
+      const shotLabels = [
+        { cls: 's1', title: 'ช็อตที่ 1 (Shot 1)' },
+        { cls: 's2', title: 'ช็อตที่ 2 (Shot 2)' },
+        { cls: 's3', title: 'ช็อตที่ 3 (Shot 3)' }
+      ];
+
+      return `
+        <!-- Metadata Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">ข้อมูลเผยแพร่ (Title / Description / Tags)</h3>
+            <button class="btn-copy" onclick="copyMetadataBundle(this)">คัดลอก Title + Description + Tags</button>
+          </div>
+          <div class="field-grid">
+            <div class="field-block">
+              <div class="field-block-head">
+                <span class="field-label">คำอธิบาย (Description)</span>
+                <button class="btn-copy" onclick="copyText(getSelectedClip().description, this)">คัดลอก</button>
+              </div>
+              <div class="field-value ${clip.description ? '' : 'empty'}">${escapeHtml(clip.description || 'ยังไม่ได้ระบุคำอธิบาย')}</div>
+            </div>
+
+            <div class="field-block">
+              <div class="field-block-head">
+                <span class="field-label">แท็ก (Tags)</span>
+                <button class="btn-copy" onclick="copyText(getSelectedClip().tags, this)">คัดลอกทั้งหมด</button>
+              </div>
+              ${tags.length > 0 ? `
+                <div class="tags-wrap">
+                  ${tags.map((t) => `<button class="tag-chip" onclick="copyText('${escapeHtml(t).replace(/'/g, "\\'")}', null)" title="คลิกเพื่อคัดลอกแท็กนี้">${escapeHtml(t)}</button>`).join('')}
+                </div>
+              ` : `<div class="field-value empty">ยังไม่ได้ระบุแท็ก</div>`}
+            </div>
+
+            ${clip.sourceLink ? `
+              <div class="field-block">
+                <div class="field-block-head">
+                  <span class="field-label">🔗 ลิงก์อ้างอิง / ลิงก์ที่เผยแพร่</span>
+                  <div style="display:flex;gap:6px;">
+                    <a class="btn-copy" href="${escapeHtml(clip.sourceLink)}" target="_blank" rel="noopener">เปิดลิงก์ ↗</a>
+                    <button class="btn-copy" onclick="copyText(getSelectedClip().sourceLink, this)">คัดลอก</button>
+                  </div>
+                </div>
+                <div class="field-value mono"><a href="${escapeHtml(clip.sourceLink)}" target="_blank" rel="noopener">${escapeHtml(clip.sourceLink)}</a></div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <!-- 3 Shots Board -->
+        <div class="shot-filter-bar">
+          <h3 class="card-title">🎬 รายละเอียดการสร้างสำหรับ 3 ช็อต</h3>
+          <div class="shot-tabs">
+            <button class="shot-tab-btn ${state.activeShotFilter === 'all' ? 'active' : ''}" onclick="setShotFilter('all')">ทั้งหมด 3 ช็อต</button>
+            <button class="shot-tab-btn ${state.activeShotFilter === '0' ? 'active' : ''}" onclick="setShotFilter('0')">ช็อต 1</button>
+            <button class="shot-tab-btn ${state.activeShotFilter === '1' ? 'active' : ''}" onclick="setShotFilter('1')">ช็อต 2</button>
+            <button class="shot-tab-btn ${state.activeShotFilter === '2' ? 'active' : ''}" onclick="setShotFilter('2')">ช็อต 3</button>
+          </div>
+        </div>
+
+        ${shotIndices.map((idx) => {
+          const s = clip.shots[idx] || {};
+          const meta = shotLabels[idx];
+          return `
+            <div class="shot-card">
+              <div class="shot-card-header ${meta.cls}">
+                <span class="shot-badge ${meta.cls}">${meta.title}</span>
+                <button class="btn-copy" onclick="copyShotBundle(${idx}, this)">คัดลอกทั้งช็อต ${idx + 1}</button>
+              </div>
+              <div class="shot-body">
+                <div class="field-block">
+                  <div class="field-block-head">
+                    <span class="field-label">📝 บท</span>
+                    <button class="btn-copy" onclick="copyText(getSelectedClip().shots[${idx}].script, this)">คัดลอก</button>
+                  </div>
+                  <div class="field-value ${s.script ? '' : 'empty'}">${escapeHtml(s.script || '— ยังไม่ได้กรอก —')}</div>
+                </div>
+
+                <div class="field-block">
+                  <div class="field-block-head">
+                    <span class="field-label">🎙️ พากย์</span>
+                    <button class="btn-copy" onclick="copyText(getSelectedClip().shots[${idx}].voiceover, this)">คัดลอก</button>
+                  </div>
+                  <div class="field-value ${s.voiceover ? '' : 'empty'}">${escapeHtml(s.voiceover || '— ยังไม่ได้กรอก —')}</div>
+                </div>
+
+                <div class="field-block">
+                  <div class="field-block-head">
+                    <span class="field-label">🖼️ Prompt ภาพ</span>
+                    <button class="btn-copy" onclick="copyText(getSelectedClip().shots[${idx}].imagePrompt, this)">คัดลอก Prompt</button>
+                  </div>
+                  <div class="field-value mono ${s.imagePrompt ? '' : 'empty'}">${escapeHtml(s.imagePrompt || '— ยังไม่ได้กรอก —')}</div>
+                </div>
+
+                <div class="field-block">
+                  <div class="field-block-head">
+                    <span class="field-label">🎬 Prompt Flow</span>
+                    <button class="btn-copy" onclick="copyText(getSelectedClip().shots[${idx}].flowPrompt, this)">คัดลอก Prompt</button>
+                  </div>
+                  <div class="field-value mono ${s.flowPrompt ? '' : 'empty'}">${escapeHtml(s.flowPrompt || '— ยังไม่ได้กรอก —')}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+
+        <!-- CTA & Next Topics -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">📣 CTA &amp; หัวข้อที่แนะนำต่อไป</h3>
+          </div>
+          <div class="field-grid">
+            <div class="field-block">
+              <div class="field-block-head">
+                <span class="field-label">CTA (Call to Action)</span>
+                <button class="btn-copy" onclick="copyText(getSelectedClip().cta, this)">คัดลอก CTA</button>
+              </div>
+              <div class="field-value ${clip.cta ? '' : 'empty'}">${escapeHtml(clip.cta || 'ยังไม่ได้ระบุ CTA')}</div>
+            </div>
+
+            <div class="field-block">
+              <div class="field-block-head">
+                <span class="field-label">💡 หัวข้อที่แนะนำต่อไป</span>
+                <button class="btn-copy" onclick="copyText(getSelectedClip().nextTopics, this)">คัดลอกทั้งหมด</button>
+              </div>
+              ${topics.length > 0 ? `
+                <div class="topic-list" style="margin-top:8px;">
+                  ${topics.map((topic, idx) => `
+                    <div class="topic-row">
+                      <span class="topic-text">${idx + 1}. ${escapeHtml(topic)}</span>
+                      <button class="btn-secondary" style="height:28px;font-size:12px;white-space:nowrap;" onclick="createFromNextTopic(${idx})">+ สร้างคลิปนี้</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `<div class="field-value empty">ยังไม่ได้ระบุหัวข้อที่แนะนำต่อไป</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVideoSlotCard(slotKey, label, badgeText, url) {
+      const isFilled = !!url;
+      const isUploading = state.uploadingSlot === slotKey;
+      const previewOpen = !!state.openVideoPreviews[slotKey];
+
+      return `
+        <div class="media-slot ${isFilled ? 'filled' : ''}">
+          <div class="media-slot-head">
+            <span class="media-slot-title">${label}</span>
+            <span class="media-status-dot ${isFilled ? 'ready' : ''}">${isFilled ? 'มีไฟล์แล้ว' : badgeText}</span>
+          </div>
+
+          <div class="media-url-row">
+            <input id="media-input-${slotKey}" type="url" class="input-sm" value="${escapeHtml(url)}" placeholder="วางลิงก์คลิป (Drive / YouTube / URL)..." onchange="saveMediaSlotUrl('${slotKey}', this.value)" />
+            <button class="btn-secondary" style="height:34px;padding:0 10px;font-size:12px;" onclick="saveMediaSlotUrl('${slotKey}', document.getElementById('media-input-${slotKey}').value)">บันทึก</button>
+          </div>
+
+          <div class="media-actions">
+            <button class="btn-upload" ${isUploading ? 'disabled' : ''} onclick="triggerDriveUpload('${slotKey}', 'video/*')">
+              ${isUploading ? '⏳ กำลังอัปโหลด...' : '⬆️ อัปโหลดขึ้น Drive'}
+            </button>
+            ${isFilled ? `
+              <a class="btn-copy" href="${escapeHtml(url)}" target="_blank" rel="noopener">เปิด ↗</a>
+              <button class="btn-copy" onclick="copyText(getSelectedClip().media['${slotKey}'], this)">คัดลอกลิงก์</button>
+              <button class="btn-copy" onclick="toggleVideoPreview('${slotKey}')">${previewOpen ? 'ซ่อนพรีวิว' : '▶ พรีวิว'}</button>
+              <button class="btn-ghost btn-danger" onclick="saveMediaSlotUrl('${slotKey}', '')">ล้าง</button>
+            ` : ''}
+          </div>
+
+          ${isFilled && previewOpen ? `
+            <div class="video-preview-frame">${getVideoEmbedHtml(url)}</div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderShotImageCard(slotKey, label, url) {
+      const isFilled = !!url;
+      const isUploading = state.uploadingSlot === slotKey;
+      const thumbUrl = getImagePreviewUrl(url);
+
+      return `
+        <div class="media-slot ${isFilled ? 'filled' : ''}">
+          <div class="media-slot-head">
+            <span class="media-slot-title">${label}</span>
+            <span class="media-status-dot ${isFilled ? 'ready' : ''}">${isFilled ? 'พร้อมใช้งาน' : 'รอภาพ'}</span>
+          </div>
+
+          <div class="img-thumb-box ${isFilled ? 'has-img' : ''}" ${isFilled ? `onclick="openLightbox('${escapeHtml(thumbUrl)}', '${escapeHtml(url)}', '${escapeHtml(label)}')"` : ''}>
+            ${isFilled
+              ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(label)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span>มีลิงก์ภาพแล้ว (กดเปิดเพื่อดูต้นฉบับ)</span>'" />`
+              : `<span>ยังไม่มีภาพ</span>`
+            }
+          </div>
+
+          <div class="media-url-row">
+            <input id="media-input-${slotKey}" type="url" class="input-sm" value="${escapeHtml(url)}" placeholder="วางลิงก์ภาพ (Drive / URL)..." onchange="saveMediaSlotUrl('${slotKey}', this.value)" />
+            <button class="btn-secondary" style="height:34px;padding:0 10px;font-size:12px;" onclick="saveMediaSlotUrl('${slotKey}', document.getElementById('media-input-${slotKey}').value)">บันทึก</button>
+          </div>
+
+          <div class="media-actions">
+            <button class="btn-upload" ${isUploading ? 'disabled' : ''} onclick="triggerDriveUpload('${slotKey}', 'image/*')">
+              ${isUploading ? '⏳ กำลังอัปโหลด...' : '⬆️ อัปโหลดขึ้น Drive'}
+            </button>
+            ${isFilled ? `
+              <a class="btn-copy" href="${escapeHtml(url)}" target="_blank" rel="noopener">เปิด ↗</a>
+              <button class="btn-copy" onclick="copyText(getSelectedClip().media['${slotKey}'], this)">คัดลอก</button>
+              <button class="btn-ghost btn-danger" onclick="saveMediaSlotUrl('${slotKey}', '')">ล้าง</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMediaTab(clip) {
+      const m = clip.media || {};
+      const connected = !!state.config.apiUrl;
+      const isUploadingExtra = state.uploadingSlot === 'extraImage';
+
+      return `
+        <!-- Drive Folder Banner -->
+        <div class="drive-banner">
+          <div class="drive-banner-info">
+            <div class="drive-banner-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+              </svg>
+            </div>
+            <div>
+              <div style="font-size:14px;font-weight:700;">โฟลเดอร์ Google Drive ประจำคลิปนี้</div>
+              <div style="font-size:12px;color:var(--text-secondary);">
+                ${clip.driveFolderUrl
+                  ? 'จัดแยกโฟลเดอร์อัตโนมัติพร้อมอัปโหลดไฟล์ (ไฟล์ใหญ่กว่า 35MB วางลงโฟลเดอร์แล้วกดสแกนดึงลิงก์ได้เลย)'
+                  : connected
+                    ? 'ยังไม่ได้สร้างโฟลเดอร์ย่อย (ระบบจะสร้างให้อัตโนมัติเมื่อกดปุ่มสร้างโฟลเดอร์หรืออัปโหลดไฟล์แรก)'
+                    : 'เชื่อมต่อ Google Apps Script ก่อนเพื่อเปิดใช้งานการอัปโหลดและสร้างโฟลเดอร์อัตโนมัติ (วางลิงก์ URL ได้ทันที)'}
+              </div>
+            </div>
+          </div>
+          <div class="drive-banner-actions">
+            ${clip.driveFolderUrl ? `
+              <a class="btn-secondary" href="${escapeHtml(clip.driveFolderUrl)}" target="_blank" rel="noopener">📁 เปิดโฟลเดอร์ Drive ↗</a>
+              <button class="btn-secondary" onclick="scanClipDriveFolder()">🔄 สแกนไฟล์ในโฟลเดอร์</button>
+            ` : `
+              <button class="btn-primary" onclick="ensureClipDriveFolder()">📁 สร้างโฟลเดอร์ Drive</button>
+            `}
+          </div>
+        </div>
+
+        <!-- Full Video -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🎬 คลิปเต็ม (Full Video)</h3>
+            <span style="font-size:12px;color:var(--text-muted);">อัปโหลดตรงได้สูงสุด ${MAX_DIRECT_UPLOAD_MB}MB/ไฟล์ หรือวางลิงก์ Drive/YouTube</span>
+          </div>
+          ${renderVideoSlotCard('fullVideo', 'วิดีโอตัวเต็ม (ตัดต่อเสร็จแล้ว)', 'รอคลิปเต็ม', m.fullVideo)}
+        </div>
+
+        <!-- 3 Shot Videos -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🎞️ คลิปแยกทั้ง 3 ช็อต (Flow / Video Clips)</h3>
+          </div>
+          <div class="media-grid-3">
+            ${renderVideoSlotCard('shot1Video', 'คลิปช็อต 1', 'รอคลิป ช1', m.shot1Video)}
+            ${renderVideoSlotCard('shot2Video', 'คลิปช็อต 2', 'รอคลิป ช2', m.shot2Video)}
+            ${renderVideoSlotCard('shot3Video', 'คลิปช็อต 3', 'รอคลิป ช3', m.shot3Video)}
+          </div>
+        </div>
+
+        <!-- Generated Images -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🖼️ ภาพที่เจนได้ (Generated Images)</h3>
+            <span style="font-size:12px;color:var(--text-muted);">คลิกที่ภาพเพื่อขยายดูเต็มจอ</span>
+          </div>
+
+          <div class="media-grid-3">
+            ${renderShotImageCard('shot1Image', 'ภาพช็อต 1', m.shot1Image)}
+            ${renderShotImageCard('shot2Image', 'ภาพช็อต 2', m.shot2Image)}
+            ${renderShotImageCard('shot3Image', 'ภาพช็อต 3', m.shot3Image)}
+          </div>
+
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong style="font-size:13.5px;">ภาพที่เจนได้เพิ่มเติม / ตัวเลือกสำรอง (${(m.extraImages || []).length} ภาพ)</strong>
+              <button class="btn-upload" ${isUploadingExtra ? 'disabled' : ''} onclick="triggerDriveUpload('extraImage', 'image/*')">
+                ${isUploadingExtra ? '⏳ กำลังอัปโหลด...' : '⬆️ อัปโหลดภาพเพิ่มเติมขึ้น Drive'}
+              </button>
+            </div>
+
+            <div class="add-extra-bar">
+              <input id="extra-img-name" type="text" class="input-sm" style="flex:1;min-width:140px;" placeholder="ชื่อภาพ/หมายเหตุ (ไม่บังคับ)" />
+              <input id="extra-img-url" type="url" class="input-sm" style="flex:2;min-width:200px;" placeholder="วางลิงก์ภาพเพิ่มเติม (Google Drive / URL)..." />
+              <button class="btn-secondary" style="height:34px;" onclick="addExtraImageLink()">+ เพิ่มลิงก์ภาพ</button>
+            </div>
+
+            ${(m.extraImages && m.extraImages.length > 0) ? `
+              <div class="extra-gallery">
+                ${m.extraImages.map((img, idx) => {
+                  const thumb = getImagePreviewUrl(img.url);
+                  const caption = img.name || `ภาพเพิ่มเติม #${idx + 1}`;
+                  return `
+                    <div class="extra-img-card">
+                      <div class="img-thumb-box has-img" style="border:none;border-radius:0;" onclick="openLightbox('${escapeHtml(thumb)}', '${escapeHtml(img.url)}', '${escapeHtml(caption)}')">
+                        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(caption)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span>เปิดดูภาพ ↗</span>'" />
+                      </div>
+                      <div class="extra-img-card-body">
+                        <span class="extra-img-name" title="${escapeHtml(caption)}">${escapeHtml(caption)}</span>
+                        <div style="display:flex;gap:4px;">
+                          <a class="btn-ghost" style="height:24px;padding:0 6px;" href="${escapeHtml(img.url)}" target="_blank" rel="noopener" title="เปิดต้นฉบับ">↗</a>
+                          <button class="btn-ghost" style="height:24px;padding:0 6px;" onclick="copyText('${escapeHtml(img.url).replace(/'/g, "\\'")}', null)" title="คัดลอกลิงก์">📋</button>
+                          <button class="btn-ghost btn-danger" style="height:24px;padding:0 6px;" onclick="removeExtraImage(${idx})" title="ลบ">✕</button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleVideoPreview(slotKey) {
+      state.openVideoPreviews[slotKey] = !state.openVideoPreviews[slotKey];
+      renderDetail();
+    }
+
+    /* Copy Bundles */
+    function copyMetadataBundle(btn) {
+      const c = getSelectedClip();
+      if (!c) return;
+      const text = [
+        `ชื่อคลิป (Title): ${c.title}`,
+        '',
+        `คำอธิบาย (Description):`,
+        c.description,
+        '',
+        `แท็ก (Tags):`,
+        c.tags
+      ].join('\n').trim();
+      copyText(text, btn);
+    }
+
+    function copyShotBundle(idx, btn) {
+      const c = getSelectedClip();
+      if (!c || !c.shots[idx]) return;
+      const s = c.shots[idx];
+      const text = [
+        `--- ช็อตที่ ${idx + 1} ---`,
+        `📝 บท: ${s.script}`,
+        `🎙️ พากย์: ${s.voiceover}`,
+        `Prompt ภาพ: ${s.imagePrompt}`,
+        `Prompt Flow: ${s.flowPrompt}`
+      ].join('\n');
+      copyText(text, btn);
+    }
+
+    function copyFullPackage(btn) {
+      const c = getSelectedClip();
+      if (!c) return;
+      const shotsText = [0, 1, 2].map((i) => {
+        const s = c.shots[i] || {};
+        return [
+          `[ช็อต ${i + 1}]`,
+          `📝 บท: ${s.script || '-'}`,
+          `🎙️ พากย์: ${s.voiceover || '-'}`,
+          `Prompt ภาพ: ${s.imagePrompt || '-'}`,
+          `Prompt Flow: ${s.flowPrompt || '-'}`
+        ].join('\n');
+      }).join('\n\n');
+
+      const text = [
+        `ชื่อคลิป (Title): ${c.title}`,
+        `คำอธิบาย (Description): ${c.description}`,
+        `แท็ก (Tags): ${c.tags}`,
+        '',
+        shotsText,
+        '',
+        `CTA: ${c.cta}`,
+        `หัวข้อที่แนะนำต่อไป:\n${c.nextTopics}`
+      ].join('\n');
+      copyText(text, btn);
+    }
+
+    /* CRUD Operations */
+    function quickChangeStatus(newStatus) {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      clip.status = newStatus;
+      clip.updatedAt = formatNow();
+      saveLocalRecords();
+      renderFilters();
+      renderList();
+      syncRecordToCloud(clip);
+      showToast(`เปลี่ยนสถานะเป็น "${newStatus}" แล้ว`, 'success');
+    }
+
+    function saveMediaSlotUrl(slotKey, rawUrl) {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const url = String(rawUrl || '').trim();
+      if (clip.media[slotKey] === url) return;
+      clip.media[slotKey] = url;
+      clip.updatedAt = formatNow();
+      saveLocalRecords();
+      renderList();
+      renderDetail();
+      syncRecordToCloud(clip);
+      showToast(url ? 'บันทึกลิงก์สื่อเรียบร้อยแล้ว' : 'ล้างลิงก์สื่อแล้ว', 'success');
+    }
+
+    function addExtraImageLink() {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const urlInput = document.getElementById('extra-img-url');
+      const nameInput = document.getElementById('extra-img-name');
+      const url = (urlInput.value || '').trim();
+      if (!url) {
+        showToast('กรุณาวางลิงก์ภาพก่อนกดเพิ่ม', 'error');
+        return;
+      }
+      clip.media.extraImages.push({
+        name: (nameInput.value || '').trim() || `ภาพเพิ่มเติม #${clip.media.extraImages.length + 1}`,
+        url
+      });
+      clip.updatedAt = formatNow();
+      saveLocalRecords();
+      renderList();
+      renderDetail();
+      syncRecordToCloud(clip);
+      showToast('เพิ่มลิงก์ภาพเรียบร้อยแล้ว', 'success');
+    }
+
+    function removeExtraImage(idx) {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      clip.media.extraImages.splice(idx, 1);
+      clip.updatedAt = formatNow();
+      saveLocalRecords();
+      renderList();
+      renderDetail();
+      syncRecordToCloud(clip);
+      showToast('ลบภาพออกจากรายการแล้ว', 'info');
+    }
+
+    function createFromNextTopic(topicIdx) {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const topics = String(clip.nextTopics || '')
+        .split(/\r?\n/)
+        .map((line) => line.replace(/^[\s•\-*\d.)]+/, '').trim())
+        .filter(Boolean);
+      const title = topics[topicIdx] || '';
+      openEditor(null, title);
+    }
+
+    function duplicateClip(id) {
+      const src = state.records.find((r) => r.id === id);
+      if (!src) return;
+      const copy = normalizeRecord(JSON.parse(JSON.stringify(src)));
+      copy.id = 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      copy.title = (copy.title || 'คลิป') + ' (สำเนา)';
+      copy.createdAt = formatNow();
+      copy.updatedAt = formatNow();
+      copy.driveFolderId = '';
+      copy.driveFolderUrl = '';
+      state.records.unshift(copy);
+      state.selectedId = copy.id;
+      saveLocalRecords();
+      renderFilters();
+      renderList();
+      renderDetail();
+      syncRecordToCloud(copy);
+      showToast('ทำสำเนาคลิปเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteClip(id) {
+      const clip = state.records.find((r) => r.id === id);
+      if (!clip) return;
+      if (!confirm(`ต้องการลบ "${clip.title || 'คลิปนี้'}" ออกจากคลังใช่หรือไม่?\n(ไฟล์ใน Google Drive จะไม่ถูกลบ)`)) return;
+      state.records = state.records.filter((r) => r.id !== id);
+      if (state.selectedId === id) {
+        state.selectedId = state.records[0] ? state.records[0].id : null;
+      }
+      saveLocalRecords();
+      renderFilters();
+      renderList();
+      renderDetail();
+      deleteRecordFromCloud(id);
+      showToast('ลบรายการคลิปเรียบร้อยแล้ว', 'info');
+    }
+
+    /* Editor Modal */
+    function openEditor(editId = null, prefillTitle = '') {
+      const modal = document.getElementById('editor-modal');
+      const isEdit = !!editId;
+      const clip = isEdit ? state.records.find((r) => r.id === editId) : createEmptyClip(prefillTitle);
+      if (!clip) return;
+
+      document.getElementById('editor-modal-title').textContent = isEdit ? 'แก้ไขรายละเอียดคลิป' : 'เพิ่มรายละเอียดคลิปใหม่';
+      document.getElementById('smart-paste-panel').style.display = 'none';
+      document.getElementById('smart-paste-input').value = '';
+
+      document.getElementById('f-id').value = isEdit ? clip.id : '';
+      document.getElementById('f-title').value = clip.title || '';
+      document.getElementById('f-status').value = clip.status || 'ร่าง';
+      document.getElementById('f-platform').value = clip.platform || 'YouTube Shorts';
+      document.getElementById('f-description').value = clip.description || '';
+      document.getElementById('f-tags').value = clip.tags || '';
+      document.getElementById('f-sourceLink').value = clip.sourceLink || '';
+
+      [0, 1, 2].forEach((i) => {
+        const s = clip.shots[i] || {};
+        const n = i + 1;
+        document.getElementById(`f-s${n}-script`).value = s.script || '';
+        document.getElementById(`f-s${n}-voiceover`).value = s.voiceover || '';
+        document.getElementById(`f-s${n}-imagePrompt`).value = s.imagePrompt || '';
+        document.getElementById(`f-s${n}-flowPrompt`).value = s.flowPrompt || '';
+      });
+
+      document.getElementById('f-cta').value = clip.cta || '';
+      document.getElementById('f-nextTopics').value = clip.nextTopics || '';
+
+      modal.classList.add('open');
+      setTimeout(() => document.getElementById('f-title').focus(), 60);
+    }
+
+    function closeEditor() {
+      document.getElementById('editor-modal').classList.remove('open');
+    }
+
+    function saveClipForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('f-id').value;
+      const now = formatNow();
+      let record;
+
+      if (editId) {
+        record = state.records.find((r) => r.id === editId);
+        if (!record) return;
+      } else {
+        record = createEmptyClip();
+        state.records.unshift(record);
+      }
+
+      record.title = document.getElementById('f-title').value.trim();
+      record.status = document.getElementById('f-status').value;
+      record.platform = document.getElementById('f-platform').value;
+      record.description = document.getElementById('f-description').value.trim();
+      record.tags = document.getElementById('f-tags').value.trim();
+      record.sourceLink = document.getElementById('f-sourceLink').value.trim();
+
+      record.shots = [1, 2, 3].map((n) => ({
+        script: document.getElementById(`f-s${n}-script`).value.trim(),
+        voiceover: document.getElementById(`f-s${n}-voiceover`).value.trim(),
+        imagePrompt: document.getElementById(`f-s${n}-imagePrompt`).value.trim(),
+        flowPrompt: document.getElementById(`f-s${n}-flowPrompt`).value.trim()
+      }));
+
+      record.cta = document.getElementById('f-cta').value.trim();
+      record.nextTopics = document.getElementById('f-nextTopics').value.trim();
+      record.updatedAt = now;
+
+      state.selectedId = record.id;
+      if (!editId) {
+        state.activeTab = 'details';
+        state.openVideoPreviews = {};
+      }
+      saveLocalRecords();
+      closeEditor();
+      document.getElementById('workspace').classList.add('mobile-detail');
+      renderFilters();
+      renderList();
+      renderDetail();
+      if (!editId) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      syncRecordToCloud(record);
+      showToast(editId ? 'อัปเดตรายละเอียดคลิปแล้ว' : 'สร้างรายการคลิปใหม่แล้ว', 'success');
+    }
+
+    /* Smart Paste AI Parser */
+    function toggleSmartPaste() {
+      const el = document.getElementById('smart-paste-panel');
+      el.style.display = el.style.display === 'none' ? 'flex' : 'none';
+      if (el.style.display === 'flex') {
+        document.getElementById('smart-paste-input').focus();
+      }
+    }
+
+    function runSmartPaste() {
+      const raw = document.getElementById('smart-paste-input').value;
+      if (!raw.trim()) {
+        showToast('กรุณาวางข้อความจาก AI ก่อนกดแยกข้อมูล', 'error');
+        return;
+      }
+
+      const lines = raw.replace(/\r\n/g, '\n').split('\n');
+      const parsed = {
+        title: '',
+        description: '',
+        tags: '',
+        shots: [
+          { script: '', voiceover: '', imagePrompt: '', flowPrompt: '' },
+          { script: '', voiceover: '', imagePrompt: '', flowPrompt: '' },
+          { script: '', voiceover: '', imagePrompt: '', flowPrompt: '' }
+        ],
+        cta: '',
+        nextTopics: ''
+      };
+
+      let currentSection = null;
+      let currentShot = -1;
+
+      const stripMd = (s) => s.replace(/^\s*[-*•>#]+\s*/, '').replace(/\*\*/g, '').trim();
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const clean = stripMd(line);
+
+        // Detect Shot headers (Shot 1 / ช็อต 1 / ฉาก 1)
+        const shotMatch = clean.match(/^(?:🎬\s*|🎥\s*|📌\s*)?(?:ช็อต(?:ที่)?|ฉาก(?:ที่)?|shot)\s*([123])\b[:\s\-–—]*(.*)$/i);
+        if (shotMatch && !/prompt/i.test(clean)) {
+          currentShot = Number(shotMatch[1]) - 1;
+          currentSection = null;
+          continue;
+        }
+
+        // Detect top-level & shot fields
+        const matchers = [
+          { key: 'title', re: /^(?:📌\s*|🎯\s*)?(?:ชื่อคลิป(?:\s*\(Title\))?|Title)\s*[:：]\s*(.*)$/i },
+          { key: 'description', re: /^(?:📄\s*|📝\s*)?(?:คำอธิบาย(?:\s*\(Description\))?|Description)\s*[:：]\s*(.*)$/i },
+          { key: 'tags', re: /^(?:🏷️?\s*)?(?:แท็ก(?:\s*\(Tags\))?|แฮชแท็ก|Tags|Hashtags)\s*[:：]\s*(.*)$/i },
+          { key: 'script', re: /^(?:📝\s*)?(?:บท(?:ฉาก|ภาพ)?|Script)\s*[:：]\s*(.*)$/i, shotField: true },
+          { key: 'voiceover', re: /^(?:🎙️?\s*|🗣️?\s*)?(?:พากย์|เสียงพากย์|บทพูด|Voiceover|VO)\s*[:：]\s*(.*)$/i, shotField: true },
+          { key: 'imagePrompt', re: /^(?:🖼️?\s*|🎨\s*)?(?:Prompt\s*ภาพ|Image\s*Prompt|พรอมต์ภาพ)\s*[:：]\s*(.*)$/i, shotField: true },
+          { key: 'flowPrompt', re: /^(?:🎬\s*|🎥\s*|🌊\s*)?(?:Prompt\s*Flow|Flow\s*Prompt|Video\s*Prompt|Prompt\s*วิดีโอ|พรอมต์\s*Flow)\s*[:：]\s*(.*)$/i, shotField: true },
+          { key: 'cta', re: /^(?:📣\s*|👉\s*)?(?:CTA|Call\s*to\s*Action)\s*[:：]\s*(.*)$/i },
+          { key: 'nextTopics', re: /^(?:💡\s*|➡️?\s*)?(?:หัวข้อที่แนะนำต่อไป|หัวข้อแนะนำต่อไป|ไอเดียคลิปถัดไป|Next\s*Topics?)\s*[:：]?\s*(.*)$/i }
+        ];
+
+        let matched = false;
+        for (const m of matchers) {
+          const res = clean.match(m.re);
+          if (res) {
+            matched = true;
+            const val = (res[1] || '').trim();
+            if (m.shotField) {
+              if (currentShot < 0) currentShot = 0;
+              // If this shot already has this field filled and it's script, auto-advance shot!
+              if (m.key === 'script' && parsed.shots[currentShot].script && currentShot < 2) {
+                currentShot += 1;
+              }
+              currentSection = `shot:${currentShot}:${m.key}`;
+              if (val) parsed.shots[currentShot][m.key] = parsed.shots[currentShot][m.key] ? parsed.shots[currentShot][m.key] + '\n' + val : val;
+            } else {
+              currentSection = m.key;
+              if (val) parsed[m.key] = parsed[m.key] ? parsed[m.key] + '\n' + val : val;
+            }
+            break;
+          }
+        }
+
+        if (!matched && currentSection) {
+          const trimmed = line.trim();
+          if (!trimmed) continue;
+          if (/^[-=_]{3,}$/.test(trimmed)) continue;
+          if (currentSection.startsWith('shot:')) {
+            const [, sIdx, field] = currentSection.split(':');
+            const prev = parsed.shots[Number(sIdx)][field];
+            parsed.shots[Number(sIdx)][field] = prev ? prev + '\n' + trimmed : trimmed;
+          } else {
+            const prev = parsed[currentSection];
+            parsed[currentSection] = prev ? prev + '\n' + trimmed : trimmed;
+          }
+        }
+      }
+
+      let filledCount = 0;
+      const setIfVal = (id, val) => {
+        if (val) {
+          document.getElementById(id).value = val;
+          filledCount++;
+        }
+      };
+
+      setIfVal('f-title', parsed.title);
+      setIfVal('f-description', parsed.description);
+      setIfVal('f-tags', parsed.tags);
+      [0, 1, 2].forEach((i) => {
+        const n = i + 1;
+        setIfVal(`f-s${n}-script`, parsed.shots[i].script);
+        setIfVal(`f-s${n}-voiceover`, parsed.shots[i].voiceover);
+        setIfVal(`f-s${n}-imagePrompt`, parsed.shots[i].imagePrompt);
+        setIfVal(`f-s${n}-flowPrompt`, parsed.shots[i].flowPrompt);
+      });
+      setIfVal('f-cta', parsed.cta);
+      setIfVal('f-nextTopics', parsed.nextTopics);
+
+      if (filledCount > 0) {
+        showToast(`แยกข้อมูลลงฟอร์มสำเร็จ ${filledCount} ช่อง!`, 'success');
+        document.getElementById('smart-paste-panel').style.display = 'none';
+      } else {
+        showToast('ไม่พบหัวข้อที่ตรงรูปแบบ ลองตรวจสอบว่ามีคำว่า ชื่อคลิป:, บท:, พากย์:, Prompt ภาพ: ฯลฯ', 'error');
+      }
+    }
+
+    /* Cloud Sync & Google Drive API */
+    function updateSyncUI() {
+      const btn = document.getElementById('btn-sync-modal');
+      const label = document.getElementById('sync-status-text');
+      const refreshBtn = document.getElementById('btn-sync-now');
+      const sidebarMeta = document.getElementById('last-sync-label');
+
+      if (state.config.apiUrl) {
+        btn.classList.add('connected');
+        label.textContent = 'เชื่อมแล้ว';
+        refreshBtn.style.display = 'inline-flex';
+        sidebarMeta.textContent = 'ซิงก์ Google Sheets';
+      } else {
+        btn.classList.remove('connected');
+        label.textContent = 'เชื่อม Google';
+        refreshBtn.style.display = 'none';
+        sidebarMeta.textContent = 'บันทึกในเครื่อง';
+      }
+    }
+
+    async function callApiPost(payload) {
+      if (!state.config.apiUrl) {
+        throw new Error('ยังไม่ได้เชื่อมต่อ Google Apps Script URL');
+      }
+      const res = await fetch(state.config.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin: state.config.apiPin || '' })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || 'เกิดข้อผิดพลาดจาก Google Apps Script');
+      }
+      return data;
+    }
+
+    async function callApiGet() {
+      if (!state.config.apiUrl) {
+        throw new Error('ยังไม่ได้เชื่อมต่อ Google Apps Script URL');
+      }
+      const sep = state.config.apiUrl.includes('?') ? '&' : '?';
+      const url = `${state.config.apiUrl}${sep}pin=${encodeURIComponent(state.config.apiPin || '')}&_t=${Date.now()}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || 'ไม่สามารถอ่านข้อมูลจาก Google Sheets ได้');
+      }
+      return data;
+    }
+
+    async function syncFromCloud(showFeedback = false) {
+      if (!state.config.apiUrl) return;
+      const icon = document.getElementById('sync-refresh-icon');
+      if (icon) icon.classList.add('spin');
+      try {
+        const data = await callApiGet();
+        if (Array.isArray(data.records)) {
+          if (data.records.length > 0) {
+            state.records = data.records.map(normalizeRecord).reverse();
+            if (!state.records.some((r) => r.id === state.selectedId)) {
+              state.selectedId = state.records[0] ? state.records[0].id : null;
+            }
+            saveLocalRecords();
+            renderFilters();
+            renderList();
+            renderDetail();
+          }
+        }
+        document.getElementById('last-sync-label').textContent = `ซิงก์ล่าสุด ${formatNow().slice(11)}`;
+        if (showFeedback) {
+          showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${data.count || 0} คลิป)`, 'success');
+        }
+      } catch (err) {
+        if (showFeedback) showToast('ซิงก์ไม่สำเร็จ: ' + err.message, 'error');
+      } finally {
+        if (icon) icon.classList.remove('spin');
+      }
+    }
+
+    async function syncRecordToCloud(record) {
+      if (!state.config.apiUrl) return;
+      try {
+        await callApiPost({ action: 'upsert', record });
+        document.getElementById('last-sync-label').textContent = `ซิงก์แล้ว ${formatNow().slice(11)}`;
+      } catch (err) {
+        showToast('บันทึกในเครื่องแล้ว แต่ซิงก์ขึ้น Sheet ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteRecordFromCloud(id) {
+      if (!state.config.apiUrl) return;
+      try {
+        await callApiPost({ action: 'delete', id });
+      } catch (err) {
+        showToast('ลบในเครื่องแล้ว แต่ลบใน Sheet ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    async function ensureClipDriveFolder() {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      if (!state.config.apiUrl) {
+        showToast('กรุณาเชื่อมต่อ Google Apps Script ก่อนสร้างโฟลเดอร์ Drive อัตโนมัติ', 'info');
+        openSyncModal();
+        return;
+      }
+      try {
+        showToast('กำลังสร้างโฟลเดอร์ Google Drive...', 'info');
+        const res = await callApiPost({
+          action: 'ensure_folder',
+          clipId: clip.id,
+          title: clip.title,
+          driveFolderId: clip.driveFolderId
+        });
+        clip.driveFolderId = res.folderId;
+        clip.driveFolderUrl = res.folderUrl;
+        clip.updatedAt = formatNow();
+        saveLocalRecords();
+        renderDetail();
+        await syncRecordToCloud(clip);
+        showToast(`สร้างโฟลเดอร์ "${res.folderName}" เรียบร้อยแล้ว`, 'success');
+      } catch (err) {
+        showToast('สร้างโฟลเดอร์ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    function triggerDriveUpload(slotKey, acceptMime) {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      if (!state.config.apiUrl) {
+        showToast('กรุณาเชื่อมต่อ Google Apps Script ก่อนอัปโหลดไฟล์ขึ้น Drive (หรือวางลิงก์ URL ได้เลย)', 'info');
+        openSyncModal();
+        return;
+      }
+      const input = document.getElementById('hidden-file-input');
+      input.value = '';
+      input.accept = acceptMime;
+      input.onchange = (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (file) uploadFileToDrive(clip, slotKey, file);
+      };
+      input.click();
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || '');
+          const commaIdx = result.indexOf(',');
+          resolve(commaIdx !== -1 ? result.slice(commaIdx + 1) : result);
+        };
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์ได้'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFileToDrive(clip, slotKey, file) {
+      const sizeMb = file.size / (1024 * 1024);
+      if (sizeMb > MAX_DIRECT_UPLOAD_MB) {
+        showToast(`ไฟล์มีขนาด ${sizeMb.toFixed(1)} MB (เกินลิมิตอัปโหลดตรง ${MAX_DIRECT_UPLOAD_MB} MB) — แนะนำเปิดโฟลเดอร์ Drive อัปโหลดตรงแล้วกด "สแกนไฟล์ในโฟลเดอร์"`, 'error');
+        return;
+      }
+
+      state.uploadingSlot = slotKey;
+      renderDetail();
+      showToast(`กำลังอัปโหลด "${file.name}" (${sizeMb.toFixed(1)} MB) ขึ้น Google Drive...`, 'info');
+
+      try {
+        const base64Data = await readFileAsBase64(file);
+        const res = await callApiPost({
+          action: 'upload_media',
+          clipId: clip.id,
+          title: clip.title,
+          driveFolderId: clip.driveFolderId,
+          slot: slotKey,
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64Data
+        });
+
+        clip.driveFolderId = res.folderId || clip.driveFolderId;
+        clip.driveFolderUrl = res.folderUrl || clip.driveFolderUrl;
+
+        if (slotKey === 'extraImage') {
+          clip.media.extraImages.push({ name: res.fileName || file.name, url: res.fileUrl });
+        } else {
+          clip.media[slotKey] = res.fileUrl;
+        }
+        clip.updatedAt = formatNow();
+        saveLocalRecords();
+        await syncRecordToCloud(clip);
+        showToast(`อัปโหลด "${res.fileName}" เข้า Google Drive สำเร็จ!`, 'success');
+      } catch (err) {
+        showToast('อัปโหลดไม่สำเร็จ: ' + err.message, 'error');
+      } finally {
+        state.uploadingSlot = null;
+        renderList();
+        renderDetail();
+      }
+    }
+
+    async function scanClipDriveFolder() {
+      const clip = getSelectedClip();
+      if (!clip || !state.config.apiUrl) return;
+      try {
+        showToast('กำลังสแกนไฟล์ในโฟลเดอร์ Google Drive...', 'info');
+        const res = await callApiPost({
+          action: 'scan_folder',
+          clipId: clip.id,
+          title: clip.title,
+          driveFolderId: clip.driveFolderId
+        });
+
+        clip.driveFolderId = res.folderId || clip.driveFolderId;
+        clip.driveFolderUrl = res.folderUrl || clip.driveFolderUrl;
+        const matched = res.matched || {};
+        let updated = 0;
+
+        ['fullVideo', 'shot1Video', 'shot2Video', 'shot3Video', 'shot1Image', 'shot2Image', 'shot3Image'].forEach((k) => {
+          if (matched[k] && !clip.media[k]) {
+            clip.media[k] = matched[k];
+            updated++;
+          }
+        });
+
+        if (Array.isArray(matched.extraImages)) {
+          const existingUrls = new Set(clip.media.extraImages.map((x) => x.url));
+          matched.extraImages.forEach((img) => {
+            if (!existingUrls.has(img.url)) {
+              clip.media.extraImages.push(img);
+              updated++;
+            }
+          });
+        }
+
+        clip.updatedAt = formatNow();
+        saveLocalRecords();
+        await syncRecordToCloud(clip);
+        renderList();
+        renderDetail();
+        showToast(`พบไฟล์ทั้งหมด ${(res.files || []).length} ไฟล์ (ดึงเพิ่มเข้าช่องอัตโนมัติ ${updated} รายการ)`, 'success');
+      } catch (err) {
+        showToast('สแกนโฟลเดอร์ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    /* Sync Modal Controls */
+    function openSyncModal() {
+      document.getElementById('sync-url-input').value = state.config.apiUrl || '';
+      document.getElementById('sync-pin-input').value = state.config.apiPin || '';
+      document.getElementById('sync-modal').classList.add('open');
+    }
+
+    function closeSyncModal() {
+      document.getElementById('sync-modal').classList.remove('open');
+    }
+
+    async function saveSyncConfig() {
+      const url = document.getElementById('sync-url-input').value.trim();
+      const pin = document.getElementById('sync-pin-input').value.trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        showToast('กรุณากรอก URL ของ Google Apps Script ที่ขึ้นต้นด้วย https://script.google.com/', 'error');
+        return;
+      }
+      state.config = { apiUrl: url, apiPin: pin };
+      saveLocalConfig();
+      updateSyncUI();
+
+      try {
+        showToast('กำลังทดสอบการเชื่อมต่อ...', 'info');
+        const data = await callApiGet();
+        if (Array.isArray(data.records) && data.records.length > 0) {
+          state.records = data.records.map(normalizeRecord).reverse();
+          state.selectedId = state.records[0].id;
+          saveLocalRecords();
+          renderFilters();
+          renderList();
+          renderDetail();
+        }
+        closeSyncModal();
+        showToast(`เชื่อมต่อสำเร็จ! พบข้อมูลในชีต ${data.count || 0} คลิป`, 'success');
+      } catch (err) {
+        showToast('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    async function pushAllToCloud() {
+      if (!state.config.apiUrl) {
+        showToast('กรุณาวาง URL และเชื่อมต่อก่อนส่งข้อมูล', 'error');
+        return;
+      }
+      if (!confirm(`ต้องการส่งข้อมูลทั้ง ${state.records.length} คลิปในเครื่องไปแทนที่ข้อมูลใน Google Sheets ใช่หรือไม่?`)) return;
+      try {
+        showToast('กำลังส่งข้อมูลขึ้น Google Sheets...', 'info');
+        const ordered = [...state.records].reverse();
+        const res = await callApiPost({ action: 'replace_all', records: ordered });
+        showToast(`ส่งข้อมูลขึ้น Google Sheets สำเร็จ (${res.count} คลิป)`, 'success');
+        closeSyncModal();
+      } catch (err) {
+        showToast('ส่งข้อมูลไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    function disconnectCloud() {
+      state.config = { apiUrl: '', apiPin: '' };
+      saveLocalConfig();
+      updateSyncUI();
+      closeSyncModal();
+      showToast('ตัดการเชื่อมต่อ Google Sheets แล้ว (ข้อมูลในเครื่องยังอยู่ครบ)', 'info');
+    }
+
+    /* Backup Modal */
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.add('open');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.remove('open');
+    }
+
+    function exportJsonBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'Clip Studio Vault',
+        records: state.records
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `clip-studio-vault-${formatNow().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('ดาวน์โหลดไฟล์สำรองเรียบร้อยแล้ว', 'success');
+    }
+
+    function importJsonBackup(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const items = Array.isArray(parsed) ? parsed : parsed.records;
+          if (!Array.isArray(items)) throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
+          const normalized = items.map(normalizeRecord);
+          if (!confirm(`พบข้อมูล ${normalized.length} คลิป ต้องการนำเข้ามารวมกับรายการปัจจุบันหรือไม่?`)) return;
+          const existingIds = new Set(state.records.map((r) => r.id));
+          normalized.forEach((rec) => {
+            if (!existingIds.has(rec.id)) state.records.unshift(rec);
+          });
+          if (!state.selectedId && state.records[0]) state.selectedId = state.records[0].id;
+          saveLocalRecords();
+          renderFilters();
+          renderList();
+          renderDetail();
+          closeBackupModal();
+          showToast(`นำเข้าข้อมูลสำเร็จ (${normalized.length} คลิป)`, 'success');
+        } catch (err) {
+          showToast('นำเข้าไม่สำเร็จ: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleClip() {
+      const demo = createDemoClip();
+      demo.id = 'clip_demo_' + Date.now();
+      state.records.unshift(demo);
+      state.selectedId = demo.id;
+      saveLocalRecords();
+      renderFilters();
+      renderList();
+      renderDetail();
+      closeBackupModal();
+      showToast('เพิ่มคลิปตัวอย่างเรียบร้อยแล้ว', 'success');
+    }
+
+    /* Lightbox */
+    function openLightbox(previewUrl, origUrl, caption) {
+      document.getElementById('lightbox-img').src = previewUrl;
+      document.getElementById('lightbox-open').href = origUrl || previewUrl;
+      document.getElementById('lightbox-caption').textContent = caption || '';
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox(ev) {
+      if (ev && ev.target && ev.target.tagName === 'IMG') return;
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    /* Close modals on backdrop click or Escape */
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open, .lightbox-backdrop.open').forEach((el) => el.classList.remove('open'));
+      }
+    });
+
+    /* Init */
+    loadLocalState();
+    updateSyncUI();
+    renderFilters();
+    renderList();
+    renderDetail();
+    if (state.config.apiUrl) {
+      syncFromCloud(false);
+    }
+  </script>
+</body>
+</html>
