@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clip-studio-vault-v6';
+const CACHE_NAME = 'clip-studio-vault-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
