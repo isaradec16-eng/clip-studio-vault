@@ -1490,6 +1490,14 @@
     </div>
 
     <div class="topbar-actions">
+      <button id="btn-claude-modal" class="btn-header" onclick="openClaudeModal()" title="เชื่อมโยงหัวข้อและคลิปจาก Claude เข้าเว็บแอป">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+        </svg>
+        <span class="hide-sm">เชื่อมจาก Claude</span>
+      </button>
+
       <button id="btn-storage-modal" class="btn-header" onclick="openBackupModal()" title="พื้นที่เก็บข้อมูลในเว็บแอป & สำรองข้อมูล">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
@@ -1757,6 +1765,58 @@
           <span style="font-size:12.5px;color:var(--text-muted);">ต้องการโหลดคลิปตัวอย่างกลับมาดูโครงสร้าง?</span>
           <button type="button" class="btn-secondary" onclick="loadSampleClip()">เพิ่มคลิปตัวอย่าง 1 รายการ</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claude Deep-Link Integration Modal -->
+  <div id="claude-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="claude-modal-title">
+    <div class="modal" style="max-width:720px;">
+      <div class="modal-head">
+        <h2 id="claude-modal-title">🔗 เชื่อมโยงหัวข้อ &amp; คลิปจาก Claude เข้าเว็บแอป</h2>
+        <button type="button" class="btn-ghost" onclick="closeClaudeModal()" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-box">
+          นำชุดคำสั่งด้านล่างไปวางใน <strong>Claude (Project Instructions หรือส่งในแชท)</strong> เพื่อให้ทุกครั้งที่ Claude คิดหัวข้อใหม่หรือสร้างสคริปต์ 3 ช็อตเสร็จ Claude จะสร้าง<strong>ปุ่ม/ลิงก์เชื่อมโยง</strong>ที่กดแล้วเปิดส่งข้อมูลเข้า Clip Studio Vault ทันที
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <label class="form-label" for="claude-prompt-box">1. คำสั่งสำหรับวางใน Claude (รองรับทั้งส่งเฉพาะหัวข้อใหม่ และส่งครบทั้ง 3 ช็อต)</label>
+            <button type="button" class="btn-primary" style="height:30px;font-size:12px;" onclick="copyText(document.getElementById('claude-prompt-box').value, this)">📋 คัดลอกคำสั่งไปใส่ใน Claude</button>
+          </div>
+          <textarea id="claude-prompt-box" readonly class="form-textarea mono" style="min-height:210px;font-size:12px;background:var(--surface-alt);"></textarea>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:13px;font-weight:700;">2. ทดสอบสร้างลิงก์เชื่อมโยงจากหัวข้อ</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="claude-test-topic" type="text" class="form-input" style="flex:1;min-width:200px;" placeholder="พิมพ์หัวข้อทดสอบ เช่น 5 ไอเดียแต่งโต๊ะทำงานมินิมอล..." oninput="updateClaudeTestLink()" />
+            <button type="button" class="btn-secondary" onclick="copyText(document.getElementById('claude-test-url').value, this)">คัดลอกลิงก์</button>
+            <button type="button" class="btn-primary" onclick="testClaudeImportFromModal()">🧪 ทดสอบกดเชื่อมโยง</button>
+          </div>
+          <input id="claude-test-url" type="text" readonly class="input-sm" style="font-family:var(--font-mono);color:var(--text-secondary);" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--text-muted);">รองรับพารามิเตอร์ URL: <code>#add?title=...&amp;description=...&amp;tags=...&amp;s1_script=...</code>, <code>#add?text=...</code> และ <code>#data=Base64JSON</code></span>
+        <button type="button" class="btn-secondary" onclick="closeClaudeModal()">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Claude Link Import Modal -->
+  <div id="claude-import-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="claude-import-title">
+    <div class="modal modal-sm" style="max-width:620px;">
+      <div class="modal-head">
+        <h2 id="claude-import-title">📥 รับหัวข้อ / คลิปใหม่จาก Claude</h2>
+        <button type="button" class="btn-ghost" onclick="cancelClaudeImport()" aria-label="ปิด">✕</button>
+      </div>
+      <div id="claude-import-body" class="modal-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="cancelClaudeImport()">ยกเลิก</button>
+        <div id="claude-import-actions" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
       </div>
     </div>
   </div>
@@ -3251,14 +3311,8 @@
       }
     }
 
-    function runSmartPaste() {
-      const raw = document.getElementById('smart-paste-input').value;
-      if (!raw.trim()) {
-        showToast('กรุณาวางข้อความจาก AI ก่อนกดแยกข้อมูล', 'error');
-        return;
-      }
-
-      const lines = raw.replace(/\r\n/g, '\n').split('\n');
+    function parseAiTextToClipFields(raw) {
+      const lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
       const parsed = {
         title: '',
         description: '',
@@ -3335,6 +3389,17 @@
           }
         }
       }
+      return parsed;
+    }
+
+    function runSmartPaste() {
+      const raw = document.getElementById('smart-paste-input').value;
+      if (!raw.trim()) {
+        showToast('กรุณาวางข้อความจาก AI ก่อนกดแยกข้อมูล', 'error');
+        return;
+      }
+
+      const parsed = parseAiTextToClipFields(raw);
 
       let filledCount = 0;
       const setIfVal = (id, val) => {
@@ -3471,6 +3536,380 @@
       }
     });
 
+    /* ================= Claude Deep-Link Integration ================= */
+    const PUBLIC_APP_URL = 'https://isaradec16-eng.github.io/clip-studio-vault/';
+    let pendingClaudeImport = null;
+
+    function getCanonicalAppUrl() {
+      if (window.location.protocol === 'https:' && window.location.hostname.endsWith('github.io')) {
+        return window.location.origin + window.location.pathname;
+      }
+      return PUBLIC_APP_URL;
+    }
+
+    function buildClaudePromptText() {
+      const appUrl = getCanonicalAppUrl();
+      return `เมื่อคุณสร้างหัวข้อคลิปใหม่ หรือสร้างรายละเอียดคลิป AI 3 ช็อต (ชื่อคลิป Title, คำอธิบาย Description, แท็ก Tags, 3 ช็อต: 📝 บท / 🎙️ พากย์ / Prompt ภาพ / Prompt Flow, CTA, หัวข้อที่แนะนำต่อไป) ให้สร้างลิงก์ปุ่มเชื่อมโยงเข้าเว็บแอป Clip Studio Vault ท้ายคำตอบเสมอ โดยใช้รูปแบบดังนี้:
+
+1) กรณีเสนอรายการ "หัวข้อใหม่" ให้ใส่ลิงก์เชื่อมโยงท้ายแต่ละหัวข้อ:
+   [➕ ส่งเข้า Clip Vault](${appUrl}#add?title=URL_ENCODED_หัวข้อ&platform=YouTube%20Shorts)
+
+2) กรณีสร้าง "รายละเอียดคลิปครบทั้ง 3 ช็อต" ให้ใส่ปุ่มลิงก์เชื่อมโยงด้านล่างสุดของคำตอบ (เข้ารหัส URL / encodeURIComponent ทุกค่า):
+   👉 [🎬 กดเพื่อส่งคลิปนี้เข้า Clip Studio Vault](${appUrl}#add?title=...&description=...&tags=...&platform=YouTube%20Shorts&s1_script=...&s1_vo=...&s1_img=...&s1_flow=...&s2_script=...&s2_vo=...&s2_img=...&s2_flow=...&s3_script=...&s3_vo=...&s3_img=...&s3_flow=...&cta=...&next=...)
+
+3) (แนะนำสำหรับ Claude Artifact) หากสร้างหน้า Artifact ให้สร้างปุ่มกดที่เปิดลิงก์ ${appUrl}#data=<UTF8_BASE64_JSON> โดยส่งออบเจกต์ JSON ที่มีคีย์: title, description, tags, platform, shots: [{script, voiceover, imagePrompt, flowPrompt}, ...3 ช็อต], cta, nextTopics`;
+    }
+
+    function openClaudeModal() {
+      document.getElementById('claude-prompt-box').value = buildClaudePromptText();
+      const topicEl = document.getElementById('claude-test-topic');
+      if (!topicEl.value.trim()) {
+        topicEl.value = '5 ไอเดียจัดโต๊ะทำงานมินิมอลให้ดูแพงขึ้นทันที';
+      }
+      updateClaudeTestLink();
+      document.getElementById('claude-modal').classList.add('open');
+    }
+
+    function closeClaudeModal() {
+      document.getElementById('claude-modal').classList.remove('open');
+    }
+
+    function updateClaudeTestLink() {
+      const topic = (document.getElementById('claude-test-topic').value || '').trim();
+      const base = getCanonicalAppUrl();
+      const url = topic
+        ? `${base}#add?title=${encodeURIComponent(topic)}&platform=${encodeURIComponent('YouTube Shorts')}&from=Claude`
+        : `${base}#add?title=`;
+      document.getElementById('claude-test-url').value = url;
+    }
+
+    function testClaudeImportFromModal() {
+      const topic = (document.getElementById('claude-test-topic').value || '').trim();
+      if (!topic) {
+        showToast('กรุณาพิมพ์หัวข้อทดสอบก่อนกดทดสอบ', 'error');
+        return;
+      }
+      closeClaudeModal();
+      const draft = createEmptyClip(topic);
+      draft.platform = 'YouTube Shorts';
+      draft.status = 'ร่าง';
+      showClaudeImportModal(draft, 'Claude');
+    }
+
+    function decodeBase64Utf8(b64) {
+      const normalized = String(b64 || '').replace(/-/g, '+').replace(/_/g, '/');
+      const pad = normalized.length % 4 === 0 ? '' : '='.repeat(4 - (normalized.length % 4));
+      const binary = atob(normalized + pad);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder('utf-8').decode(bytes);
+    }
+
+    function extractParamsFromLocation() {
+      const merged = new URLSearchParams();
+      if (window.location.search && window.location.search.length > 1) {
+        const sp = new URLSearchParams(window.location.search);
+        sp.forEach((v, k) => merged.set(k, v));
+      }
+      const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+      if (rawHash) {
+        if (rawHash.startsWith('data=')) {
+          merged.set('data', rawHash.slice(5));
+        } else if (rawHash.startsWith('json=')) {
+          merged.set('json', rawHash.slice(5));
+        } else {
+          const qIdx = rawHash.indexOf('?');
+          const hashQuery = qIdx !== -1 ? rawHash.slice(qIdx + 1) : (rawHash.includes('=') ? rawHash : '');
+          if (hashQuery) {
+            const hp = new URLSearchParams(hashQuery);
+            hp.forEach((v, k) => merged.set(k, v));
+          }
+        }
+      }
+      return merged;
+    }
+
+    function getParamAlias(params, names) {
+      for (const name of names) {
+        const val = params.get(name);
+        if (val !== null && String(val).trim() !== '') {
+          return String(val).trim();
+        }
+      }
+      return '';
+    }
+
+    function parseIncomingLinkData() {
+      const params = extractParamsFromLocation();
+      if ([...params.keys()].length === 0) return null;
+
+      let sourceName = getParamAlias(params, ['from', 'source_app']) || 'Claude';
+      const autoSave = ['1', 'true', 'yes'].includes(getParamAlias(params, ['autosave', 'auto']).toLowerCase());
+
+      // 1. Base64 UTF-8 JSON (#data=... or ?data=...)
+      const b64Data = params.get('data');
+      if (b64Data) {
+        try {
+          const obj = JSON.parse(decodeBase64Utf8(b64Data));
+          if (obj && typeof obj === 'object') {
+            const clip = normalizeRecord({ ...createEmptyClip(), ...obj, id: createEmptyClip().id });
+            return { clip, sourceName: obj.from || sourceName, autoSave };
+          }
+        } catch (err) {
+          showToast('ไม่สามารถอ่านข้อมูล Base64 จากลิงก์ได้: ' + err.message, 'error');
+          return null;
+        }
+      }
+
+      // 2. URL-encoded JSON (?json=... or #json=...)
+      const jsonParam = params.get('json');
+      if (jsonParam) {
+        try {
+          const obj = JSON.parse(jsonParam);
+          if (obj && typeof obj === 'object') {
+            const clip = normalizeRecord({ ...createEmptyClip(), ...obj, id: createEmptyClip().id });
+            return { clip, sourceName: obj.from || sourceName, autoSave };
+          }
+        } catch (err) {
+          showToast('ไม่สามารถอ่านข้อมูล JSON จากลิงก์ได้', 'error');
+          return null;
+        }
+      }
+
+      // 3. Raw Smart Paste text (?text=... or #add?text=...)
+      const clip = createEmptyClip();
+      let hasAnyField = false;
+
+      const rawText = getParamAlias(params, ['text', 'raw', 'content', 'prompt']);
+      if (rawText) {
+        const parsed = parseAiTextToClipFields(rawText);
+        if (parsed.title) clip.title = parsed.title;
+        if (parsed.description) clip.description = parsed.description;
+        if (parsed.tags) clip.tags = parsed.tags;
+        if (parsed.cta) clip.cta = parsed.cta;
+        if (parsed.nextTopics) clip.nextTopics = parsed.nextTopics;
+        [0, 1, 2].forEach((i) => {
+          ['script', 'voiceover', 'imagePrompt', 'flowPrompt'].forEach((k) => {
+            if (parsed.shots[i][k]) clip.shots[i][k] = parsed.shots[i][k];
+          });
+        });
+        hasAnyField = true;
+      }
+
+      // 4. Individual query/hash parameters (works alongside or without rawText)
+      const title = getParamAlias(params, ['title', 'topic', 'หัวข้อ', 'name']);
+      const description = getParamAlias(params, ['description', 'desc', 'คำอธิบาย']);
+      const tags = getParamAlias(params, ['tags', 'tag', 'hashtags', 'แท็ก']);
+      const platform = getParamAlias(params, ['platform', 'แพลตฟอร์ม']);
+      const status = getParamAlias(params, ['status', 'สถานะ']);
+      const sourceLink = getParamAlias(params, ['sourceLink', 'source', 'link', 'url', 'ref']);
+      const cta = getParamAlias(params, ['cta', 'CTA']);
+      const nextTopics = getParamAlias(params, ['next', 'nextTopics', 'next_topics', 'หัวข้อถัดไป']);
+
+      if (title) { clip.title = title; hasAnyField = true; }
+      if (description) { clip.description = description; hasAnyField = true; }
+      if (tags) { clip.tags = tags; hasAnyField = true; }
+      if (platform) { clip.platform = platform; hasAnyField = true; }
+      if (status && STATUS_LIST.includes(status)) { clip.status = status; hasAnyField = true; }
+      if (sourceLink) { clip.sourceLink = sourceLink; hasAnyField = true; }
+      if (cta) { clip.cta = cta; hasAnyField = true; }
+      if (nextTopics) { clip.nextTopics = nextTopics; hasAnyField = true; }
+
+      [1, 2, 3].forEach((n, idx) => {
+        const sc = getParamAlias(params, [`s${n}_script`, `shot${n}_script`, `script${n}`]);
+        const vo = getParamAlias(params, [`s${n}_vo`, `s${n}_voiceover`, `shot${n}_vo`, `shot${n}_voiceover`, `vo${n}`, `voiceover${n}`]);
+        const im = getParamAlias(params, [`s${n}_img`, `s${n}_image`, `s${n}_imagePrompt`, `shot${n}_img`, `shot${n}_imagePrompt`, `img${n}`]);
+        const fl = getParamAlias(params, [`s${n}_flow`, `s${n}_flowPrompt`, `shot${n}_flow`, `shot${n}_flowPrompt`, `flow${n}`]);
+        if (sc) { clip.shots[idx].script = sc; hasAnyField = true; }
+        if (vo) { clip.shots[idx].voiceover = vo; hasAnyField = true; }
+        if (im) { clip.shots[idx].imagePrompt = im; hasAnyField = true; }
+        if (fl) { clip.shots[idx].flowPrompt = fl; hasAnyField = true; }
+      });
+
+      if (!hasAnyField) return null;
+      if (!clip.title) clip.title = 'หัวข้อใหม่จาก ' + sourceName;
+
+      return { clip, sourceName, autoSave };
+    }
+
+    function cleanUrlAfterImport() {
+      try {
+        const cleanUrl = window.location.origin + window.location.pathname;
+        window.history.replaceState(null, '', cleanUrl);
+      } catch (e) {}
+    }
+
+    function countFilledClipFields(clip) {
+      let shotsFilled = 0;
+      (clip.shots || []).forEach((s) => {
+        if (s.script || s.voiceover || s.imagePrompt || s.flowPrompt) shotsFilled++;
+      });
+      return {
+        shotsFilled,
+        hasDetails: !!(clip.description || clip.tags || clip.cta || clip.nextTopics || shotsFilled > 0)
+      };
+    }
+
+    function showClaudeImportModal(clip, sourceName = 'Claude') {
+      pendingClaudeImport = clip;
+      const summary = countFilledClipFields(clip);
+      const existingDup = state.records.find((r) => (r.title || '').trim().toLowerCase() === (clip.title || '').trim().toLowerCase());
+
+      document.getElementById('claude-import-title').textContent = `📥 รับข้อมูลใหม่จาก ${sourceName}`;
+
+      const bodyEl = document.getElementById('claude-import-body');
+      bodyEl.innerHTML = `
+        <div class="field-block" style="background:var(--accent-soft);border-color:rgba(200, 75, 49, 0.25);">
+          <div class="field-label" style="color:var(--accent);margin-bottom:4px;">ชื่อคลิป / หัวข้อที่ได้รับ</div>
+          <div style="font-size:16px;font-weight:700;color:var(--text);">${escapeHtml(clip.title)}</div>
+          <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;">
+            <span class="platform-tag">${escapeHtml(clip.platform)}</span>
+            <span class="platform-tag">${summary.shotsFilled > 0 ? `มีข้อมูล ${summary.shotsFilled}/3 ช็อต` : 'หัวข้อใหม่ (รอเติมรายละเอียด 3 ช็อต)'}</span>
+            ${clip.tags ? `<span class="platform-tag">มีแท็ก</span>` : ''}
+            ${clip.cta ? `<span class="platform-tag">มี CTA</span>` : ''}
+          </div>
+        </div>
+
+        ${clip.description ? `
+          <div class="field-block">
+            <div class="field-label">คำอธิบาย (Description)</div>
+            <div class="field-value" style="font-size:13.5px;">${escapeHtml(clip.description)}</div>
+          </div>
+        ` : ''}
+
+        ${summary.shotsFilled > 0 ? `
+          <div class="field-block">
+            <div class="field-label">ตัวอย่างข้อมูลช็อตที่ได้รับ</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13px;font-family:var(--font-body);">
+              ${clip.shots.map((s, idx) => {
+                const parts = [];
+                if (s.script) parts.push('บท');
+                if (s.voiceover) parts.push('พากย์');
+                if (s.imagePrompt) parts.push('Prompt ภาพ');
+                if (s.flowPrompt) parts.push('Prompt Flow');
+                return parts.length ? `<div><strong>ช็อต ${idx + 1}:</strong> ${parts.join(' • ')}${s.script ? ` — "${escapeHtml(s.script.slice(0, 70))}${s.script.length > 70 ? '...' : ''}"` : ''}</div>` : '';
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${existingDup ? `
+          <div class="info-box" style="border-color:var(--warning);color:var(--text);">
+            ⚠️ พบคลิปชื่อเดียวกันอยู่ในคลังแล้ว (อัปเดตล่าสุด ${escapeHtml(existingDup.updatedAt || '-')}) — คุณสามารถเลือก <strong>อัปเดตทับคลิปเดิม</strong> หรือ <strong>บันทึกเป็นคลิปใหม่</strong> ได้
+          </div>
+        ` : ''}
+      `;
+
+      const actionsEl = document.getElementById('claude-import-actions');
+      actionsEl.innerHTML = `
+        <button type="button" class="btn-secondary" onclick="confirmClaudeImportEdit()">✏️ แก้ไขก่อนบันทึก</button>
+        ${existingDup ? `<button type="button" class="btn-secondary" onclick="confirmClaudeImportUpdate('${escapeHtml(existingDup.id)}')">🔄 อัปเดตคลิปเดิม</button>` : ''}
+        <button type="button" class="btn-primary" onclick="confirmClaudeImportSave()">✅ บันทึกเข้าคลังทันที</button>
+      `;
+
+      document.getElementById('claude-import-modal').classList.add('open');
+    }
+
+    function confirmClaudeImportSave() {
+      if (!pendingClaudeImport) return;
+      const clip = normalizeRecord(pendingClaudeImport);
+      clip.id = 'clip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      clip.createdAt = formatNow();
+      clip.updatedAt = formatNow();
+      state.records.unshift(clip);
+      state.selectedId = clip.id;
+      state.activeTab = 'details';
+      saveLocalRecords();
+      pendingClaudeImport = null;
+      document.getElementById('claude-import-modal').classList.remove('open');
+      cleanUrlAfterImport();
+      document.getElementById('workspace').classList.add('mobile-detail');
+      renderFilters();
+      renderList();
+      renderDetail();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`นำเข้า "${clip.title}" จาก Claude เรียบร้อยแล้ว!`, 'success');
+    }
+
+    function confirmClaudeImportUpdate(existingId) {
+      if (!pendingClaudeImport) return;
+      const target = state.records.find((r) => r.id === existingId);
+      if (!target) {
+        confirmClaudeImportSave();
+        return;
+      }
+      const inc = pendingClaudeImport;
+      if (inc.title) target.title = inc.title;
+      if (inc.description) target.description = inc.description;
+      if (inc.tags) target.tags = inc.tags;
+      if (inc.platform) target.platform = inc.platform;
+      if (inc.sourceLink) target.sourceLink = inc.sourceLink;
+      if (inc.cta) target.cta = inc.cta;
+      if (inc.nextTopics) target.nextTopics = inc.nextTopics;
+      [0, 1, 2].forEach((i) => {
+        ['script', 'voiceover', 'imagePrompt', 'flowPrompt'].forEach((k) => {
+          if (inc.shots[i] && inc.shots[i][k]) target.shots[i][k] = inc.shots[i][k];
+        });
+      });
+      target.updatedAt = formatNow();
+      state.selectedId = target.id;
+      state.activeTab = 'details';
+      saveLocalRecords();
+      pendingClaudeImport = null;
+      document.getElementById('claude-import-modal').classList.remove('open');
+      cleanUrlAfterImport();
+      renderFilters();
+      renderList();
+      renderDetail();
+      showToast(`อัปเดตข้อมูล "${target.title}" เรียบร้อยแล้ว!`, 'success');
+    }
+
+    function confirmClaudeImportEdit() {
+      if (!pendingClaudeImport) return;
+      const inc = pendingClaudeImport;
+      pendingClaudeImport = null;
+      document.getElementById('claude-import-modal').classList.remove('open');
+      cleanUrlAfterImport();
+
+      openEditor(null, inc.title || '');
+      document.getElementById('f-status').value = inc.status || 'ร่าง';
+      document.getElementById('f-platform').value = inc.platform || 'YouTube Shorts';
+      document.getElementById('f-description').value = inc.description || '';
+      document.getElementById('f-tags').value = inc.tags || '';
+      document.getElementById('f-sourceLink').value = inc.sourceLink || '';
+      [0, 1, 2].forEach((i) => {
+        const n = i + 1;
+        const s = inc.shots[i] || {};
+        document.getElementById(`f-s${n}-script`).value = s.script || '';
+        document.getElementById(`f-s${n}-voiceover`).value = s.voiceover || '';
+        document.getElementById(`f-s${n}-imagePrompt`).value = s.imagePrompt || '';
+        document.getElementById(`f-s${n}-flowPrompt`).value = s.flowPrompt || '';
+      });
+      document.getElementById('f-cta').value = inc.cta || '';
+      document.getElementById('f-nextTopics').value = inc.nextTopics || '';
+    }
+
+    function cancelClaudeImport() {
+      pendingClaudeImport = null;
+      document.getElementById('claude-import-modal').classList.remove('open');
+      cleanUrlAfterImport();
+    }
+
+    function checkIncomingLink() {
+      const incoming = parseIncomingLinkData();
+      if (!incoming) return;
+      if (incoming.autoSave) {
+        pendingClaudeImport = incoming.clip;
+        confirmClaudeImportSave();
+      } else {
+        showClaudeImportModal(incoming.clip, incoming.sourceName);
+      }
+    }
+
+    window.addEventListener('hashchange', checkIncomingLink);
+
     /* ================= Init ================= */
     async function initApp() {
       loadLocalState();
@@ -3482,6 +3921,7 @@
       }
       await refreshStorageStats();
       renderDetail();
+      checkIncomingLink();
     }
 
     initApp();
