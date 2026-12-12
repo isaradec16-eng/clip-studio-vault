@@ -2,12 +2,13 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#1E242B" />
-  <meta name="description" content="เว็บแอปเก็บรายละเอียดการสร้างคลิป AI 3 ช็อต (Title, Description, Tags, บท, พากย์, Prompt ภาพ, Prompt Flow, CTA, หัวข้อถัดไป) และเก็บไฟล์คลิปเต็ม คลิปแยก 3 ช็อต และภาพที่เจนได้ไว้ในเว็บแอปโดยตรง" />
+  <meta name="description" content="เว็บแอปเก็บรายละเอียดการสร้างคลิป AI 3 ช็อต (Title, Description, Tags, บท, พากย์, Prompt ภาพ, Prompt Flow, CTA, หัวข้อถัดไป) และเก็บไฟล์คลิปเต็ม คลิปแยก 3 ช็อต และภาพที่เจนได้ พร้อมเชื่อมโยงจาก Claude และทำงานร่วมกับแอป iOS" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Clip Vault" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <title>Clip Studio Vault — คลังเก็บรายละเอียดและไฟล์คลิป AI 3 ช็อต</title>
@@ -151,8 +152,8 @@
       background: var(--header-bg);
       color: var(--header-text);
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 0 20px;
-      height: 64px;
+      padding: env(safe-area-inset-top, 0px) 20px 0;
+      min-height: calc(64px + env(safe-area-inset-top, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1490,6 +1491,13 @@
     </div>
 
     <div class="topbar-actions">
+      <button id="btn-install-app" class="btn-header" onclick="triggerPwaInstall()" title="ติดตั้งเป็นแอปลงมือถือ Android (ฟรี)" style="display:none;background:rgba(45,212,191,0.18);border-color:rgba(45,212,191,0.4);color:#99F6E4;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>
+        </svg>
+        <span>ติดตั้งแอป</span>
+      </button>
+
       <button id="btn-claude-modal" class="btn-header" onclick="openClaudeModal()" title="เชื่อมโยงหัวข้อและคลิปจาก Claude เข้าเว็บแอป">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
@@ -1727,11 +1735,11 @@
     </div>
   </div>
 
-  <!-- Local Storage & Backup Modal -->
+  <!-- Local Storage, Backup & iOS <-> Web Sync Modal -->
   <div id="backup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
-    <div class="modal modal-sm">
+    <div class="modal" style="max-width:600px;">
       <div class="modal-head">
-        <h2 id="backup-modal-title">พื้นที่จัดเก็บในเว็บแอป &amp; สำรองข้อมูล</h2>
+        <h2 id="backup-modal-title">พื้นที่จัดเก็บ &amp; ซิงก์แอป Android ↔ เว็บแอป</h2>
         <button type="button" class="btn-ghost" onclick="closeBackupModal()" aria-label="ปิด">✕</button>
       </div>
       <div class="modal-body">
@@ -1742,7 +1750,7 @@
           </div>
           <div class="stat-tile">
             <div class="stat-tile-num" id="stat-files">0</div>
-            <div class="stat-tile-label">ไฟล์สื่อในเว็บแอป</div>
+            <div class="stat-tile-label">ไฟล์สื่อในเครื่อง</div>
           </div>
           <div class="stat-tile">
             <div class="stat-tile-num" id="stat-size">0 MB</div>
@@ -1751,7 +1759,7 @@
         </div>
 
         <div class="info-box">
-          ข้อมูลรายละเอียดทั้งหมดและไฟล์วิดีโอ/ภาพที่คุณแนบจะถูกบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้โดยตรง (<strong>localStorage + IndexedDB</strong>) ไม่ส่งออกไปยัง Google Sheets หรือเซิร์ฟเวอร์ภายนอก
+          ข้อมูลและไฟล์วิดีโอ/ภาพเก็บไว้ในเครื่องนี้โดยตรง (<strong>localStorage + IndexedDB</strong>) ใช้งานออฟไลน์ได้ทันที และสามารถเปิดซิงก์ข้ามอุปกรณ์ระหว่าง <strong>แอป Android (WebAPK / APK) ↔ หน้าเว็บแอป</strong> ด้านล่างได้ฟรี
         </div>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1762,8 +1770,54 @@
           </label>
         </div>
 
+        <!-- Optional Cross-Device Android App <-> Web App Sync (Supabase) -->
+        <div style="border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;">☁️ ซิงก์อัตโนมัติ แอป Android ↔ หน้าเว็บแอป (ฟรี / ไม่บังคับ)</strong>
+            <span id="cloud-sync-badge" class="status-badge status-draft">ยังไม่เชื่อมต่อ</span>
+          </div>
+          <p style="font-size:12.5px;color:var(--text-secondary);font-family:var(--font-body);">
+            ใส่ค่าโปรเจกต์ <strong>Supabase (ฟรี)</strong> ชุดเดียวกันทั้งบนแอป Android และหน้าเว็บแอป เพื่อซิงก์หัวข้อ 3 ช็อตและลิงก์คลิปอัตโนมัติ (จับคู่และรวมข้อมูลด้วย "ชื่อคลิป" โดยไม่ทับไฟล์สื่อในเครื่อง)
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="sb-url">Supabase Project URL</label>
+            <input id="sb-url" type="url" class="input-sm" placeholder="https://xxxxxxxxxxxx.supabase.co" />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="sb-key">Supabase Anon Key</label>
+              <input id="sb-key" type="password" class="input-sm" placeholder="eyJhbGciOi..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="sb-room">รหัสห้องซิงก์ (Sync Room Key)</label>
+              <input id="sb-room" type="text" class="input-sm" placeholder="เช่น my-clip-studio-2026" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-primary" style="height:34px;flex:1;" onclick="saveSupabaseSyncConfig()">บันทึกและซิงก์ทันที</button>
+            <button type="button" class="btn-secondary" onclick="syncWithSupabase(true)">🔄 ซิงก์ตอนนี้</button>
+            <button type="button" class="btn-secondary btn-danger" onclick="disconnectSupabaseSync()">ตัดการซิงก์</button>
+          </div>
+          <details>
+            <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--text-secondary);">ดูคำสั่ง SQL สร้างตารางใน Supabase (ทำครั้งเดียว 10 วินาที)</summary>
+            <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">
+              <pre id="sb-sql-code" style="font-family:var(--font-mono);font-size:11px;padding:10px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--border);overflow-x:auto;white-space:pre;">create table if not exists clip_vault_sync (
+  room_key text not null,
+  title_key text not null,
+  payload jsonb not null,
+  updated_at timestamptz default now(),
+  primary key (room_key, title_key)
+);
+alter table clip_vault_sync enable row level security;
+create policy "allow_room_sync" on clip_vault_sync
+  for all using (true) with check (true);</pre>
+              <button type="button" class="btn-copy" style="align-self:flex-end;" onclick="copyText(document.getElementById('sb-sql-code').textContent, this)">คัดลอก SQL</button>
+            </div>
+          </details>
+        </div>
+
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:12.5px;color:var(--text-muted);">ต้องการโหลดคลิปตัวอย่างกลับมาดูโครงสร้าง?</span>
+          <a href="./privacy.html" target="_blank" rel="noopener" style="font-size:12px;">นโยบายความเป็นส่วนตัว (Privacy Policy) ↗</a>
           <button type="button" class="btn-secondary" onclick="loadSampleClip()">เพิ่มคลิปตัวอย่าง 1 รายการ</button>
         </div>
       </div>
@@ -2528,6 +2582,7 @@
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <button class="btn-copy" onclick="copyText(getSelectedClip().title, this)">คัดลอกชื่อคลิป</button>
                 <button class="btn-copy" onclick="copyFullPackage(this)">คัดลอกแพ็กเกจทั้งหมด</button>
+                <button class="btn-copy" onclick="shareClipToAnotherDevice()">📤 ส่งไปแอป / อีกเครื่อง</button>
               </div>
             </div>
 
@@ -4053,9 +4108,321 @@
 
     window.addEventListener('hashchange', checkIncomingLink);
 
+    /* ================= Capacitor iOS Native Bridge & Cross-Device Share ================= */
+    const SYNC_CFG_KEY = 'clip_studio_vault_ios_web_sync_v1';
+    let cloudSyncCfg = { url: '', key: '', room: '' };
+    let cloudSyncTimer = null;
+
+    function isCapacitorNative() {
+      return !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    }
+
+    function triggerHaptic(style = 'LIGHT') {
+      try {
+        if (isCapacitorNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) {
+          window.Capacitor.Plugins.Haptics.impact({ style });
+        }
+      } catch (e) {}
+    }
+
+    function encodeBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(String(str || ''));
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function buildShareableClipPayload(clip) {
+      const m = clip.media || {};
+      return {
+        title: clip.title || '',
+        description: clip.description || '',
+        tags: clip.tags || '',
+        platform: clip.platform || 'YouTube Shorts',
+        status: clip.status || 'ร่าง',
+        sourceLink: clip.sourceLink || '',
+        shots: clip.shots || [],
+        cta: clip.cta || '',
+        nextTopics: clip.nextTopics || '',
+        media: {
+          fullVideo: { url: (m.fullVideo && m.fullVideo.url) || '' },
+          shot1Video: { url: (m.shot1Video && m.shot1Video.url) || '' },
+          shot2Video: { url: (m.shot2Video && m.shot2Video.url) || '' },
+          shot3Video: { url: (m.shot3Video && m.shot3Video.url) || '' },
+          shot1Image: { url: (m.shot1Image && m.shot1Image.url) || '' },
+          shot2Image: { url: (m.shot2Image && m.shot2Image.url) || '' },
+          shot3Image: { url: (m.shot3Image && m.shot3Image.url) || '' },
+          extraImages: (m.extraImages || []).filter((x) => x.url).map((x) => ({ name: x.name || '', url: x.url }))
+        },
+        from: isCapacitorNative() ? 'แอป Android' : 'หน้าเว็บแอป'
+      };
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-app');
+      if (btn && !isCapacitorNative()) {
+        btn.style.display = 'inline-flex';
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btn-install-app');
+      if (btn) btn.style.display = 'none';
+      showToast('ติดตั้ง Clip Studio Vault ลงมือถือเรียบร้อยแล้ว!', 'success');
+    });
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) {
+        showToast('กดเมนูจุด 3 จุดของ Chrome แล้วเลือก "ติดตั้งแอป / เพิ่มลงหน้าจอหลัก" ได้เลยครับ', 'info');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        const btn = document.getElementById('btn-install-app');
+        if (btn) btn.style.display = 'none';
+      }
+    }
+
+    async function shareClipToAnotherDevice() {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const payload = buildShareableClipPayload(clip);
+      const encoded = encodeBase64Utf8(JSON.stringify(payload));
+      const shareUrl = `${PUBLIC_APP_URL}#data=${encoded}`;
+
+      triggerHaptic('MEDIUM');
+
+      try {
+        if (isCapacitorNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.Share) {
+          await window.Capacitor.Plugins.Share.share({
+            title: clip.title || 'Clip Studio Vault',
+            text: `ส่งคลิป "${clip.title}" เข้า Clip Studio Vault`,
+            url: shareUrl,
+            dialogTitle: 'ส่งคลิปไปยังเว็บแอปหรืออีกเครื่อง'
+          });
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({
+            title: clip.title || 'Clip Studio Vault',
+            text: `ส่งคลิป "${clip.title}" เข้า Clip Studio Vault`,
+            url: shareUrl
+          });
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      await copyText(shareUrl, null);
+      showToast('คัดลอกลิงก์ส่งคลิปแล้ว! เปิดลิงก์นี้บนแอป iOS หรือหน้าเว็บแอปเพื่อนำเข้าและรวมตามชื่อคลิปได้เลย', 'success');
+    }
+
+    function handleExternalAppUrl(rawUrl) {
+      if (!rawUrl) return;
+      try {
+        // Supports both https://isaradec16-eng.github.io/clip-studio-vault/#add?... and clipvault://add?title=...
+        const normalized = String(rawUrl).replace(/^clipvault:\/\//i, 'https://clipvault.local/');
+        const parsedUrl = new URL(normalized);
+        const queryPart = parsedUrl.search || '';
+        const hashPart = parsedUrl.hash || '';
+        const combinedHash = hashPart
+          ? hashPart
+          : (queryPart ? `#add${queryPart}` : '');
+        if (combinedHash) {
+          window.location.hash = combinedHash;
+          checkIncomingLink();
+        }
+      } catch (err) {
+        showToast('ไม่สามารถเปิดลิงก์เชื่อมโยงได้: ' + err.message, 'error');
+      }
+    }
+
+    function initNativeBridge() {
+      if (!isCapacitorNative()) return;
+      try {
+        const plugins = window.Capacitor.Plugins || {};
+        if (plugins.StatusBar) {
+          plugins.StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
+        }
+        if (plugins.App && typeof plugins.App.addListener === 'function') {
+          plugins.App.addListener('appUrlOpen', (event) => {
+            if (event && event.url) {
+              triggerHaptic('MEDIUM');
+              handleExternalAppUrl(event.url);
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    /* ================= Optional Real-Time iOS <-> Web Sync (Supabase REST) ================= */
+    function loadSupabaseSyncConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SYNC_CFG_KEY) || '{}');
+        cloudSyncCfg = {
+          url: String(saved.url || '').trim().replace(/\/+$/, ''),
+          key: String(saved.key || '').trim(),
+          room: String(saved.room || '').trim()
+        };
+      } catch (e) {
+        cloudSyncCfg = { url: '', key: '', room: '' };
+      }
+      updateCloudSyncBadge();
+    }
+
+    function isCloudSyncEnabled() {
+      return !!(cloudSyncCfg.url && cloudSyncCfg.key && cloudSyncCfg.room);
+    }
+
+    function updateCloudSyncBadge() {
+      const badge = document.getElementById('cloud-sync-badge');
+      const sbUrl = document.getElementById('sb-url');
+      const sbKey = document.getElementById('sb-key');
+      const sbRoom = document.getElementById('sb-room');
+      if (sbUrl && !sbUrl.matches(':focus')) sbUrl.value = cloudSyncCfg.url;
+      if (sbKey && !sbKey.matches(':focus')) sbKey.value = cloudSyncCfg.key;
+      if (sbRoom && !sbRoom.matches(':focus')) sbRoom.value = cloudSyncCfg.room;
+      if (!badge) return;
+      if (isCloudSyncEnabled()) {
+        badge.className = 'status-badge status-done';
+        badge.textContent = `ซิงก์ห้อง: ${cloudSyncCfg.room}`;
+      } else {
+        badge.className = 'status-badge status-draft';
+        badge.textContent = 'ยังไม่เชื่อมต่อ';
+      }
+    }
+
+    async function saveSupabaseSyncConfig() {
+      const url = (document.getElementById('sb-url').value || '').trim().replace(/\/+$/, '');
+      const key = (document.getElementById('sb-key').value || '').trim();
+      const room = (document.getElementById('sb-room').value || '').trim();
+      if (!url || !key || !room) {
+        showToast('กรุณากรอก Supabase URL, Anon Key และรหัสห้องซิงก์ให้ครบ', 'error');
+        return;
+      }
+      cloudSyncCfg = { url, key, room };
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(cloudSyncCfg));
+      updateCloudSyncBadge();
+      await syncWithSupabase(true);
+    }
+
+    function disconnectSupabaseSync() {
+      cloudSyncCfg = { url: '', key: '', room: '' };
+      localStorage.removeItem(SYNC_CFG_KEY);
+      updateCloudSyncBadge();
+      showToast('ตัดการซิงก์ข้ามอุปกรณ์แล้ว (ข้อมูลในเครื่องยังอยู่ครบ)', 'info');
+    }
+
+    async function syncWithSupabase(showFeedback = false) {
+      if (!isCloudSyncEnabled()) {
+        if (showFeedback) showToast('กรุณากรอกค่าเชื่อมต่อ Supabase และรหัสห้องซิงก์ก่อน', 'info');
+        return;
+      }
+      const headers = {
+        'apikey': cloudSyncCfg.key,
+        'Authorization': `Bearer ${cloudSyncCfg.key}`,
+        'Content-Type': 'application/json'
+      };
+      try {
+        // 1. Pull all clips in this sync room
+        const getUrl = `${cloudSyncCfg.url}/rest/v1/clip_vault_sync?room_key=eq.${encodeURIComponent(cloudSyncCfg.room)}&select=title_key,payload,updated_at`;
+        const res = await fetch(getUrl, { headers });
+        if (!res.ok) throw new Error(`HTTP ${res.status} — ตรวจสอบ URL/Key หรือรัน SQL สร้างตารางใน Supabase`);
+        const remoteRows = await res.json();
+
+        let pulledNew = 0;
+        let pulledUpdated = 0;
+
+        (Array.isArray(remoteRows) ? remoteRows : []).forEach((row) => {
+          if (!row || !row.payload) return;
+          const inc = normalizeRecord(row.payload);
+          const existing = findExistingClipByTitle(inc.title);
+          if (existing) {
+            if ((inc.updatedAt || '') > (existing.updatedAt || '')) {
+              mergeClipFieldsIntoTarget(existing, inc, false);
+              // Merge remote URL links without wiping local IndexedDB blobs
+              CORE_MEDIA_SLOTS.forEach((slot) => {
+                if (inc.media[slot] && inc.media[slot].url && !existing.media[slot].url) {
+                  existing.media[slot].url = inc.media[slot].url;
+                }
+              });
+              pulledUpdated++;
+            }
+          } else {
+            state.records.unshift(inc);
+            pulledNew++;
+          }
+        });
+
+        // 2. Push local records up (matched by room_key + normalized title_key)
+        const upsertRows = state.records
+          .filter((r) => normalizeTitleKey(r.title))
+          .map((r) => ({
+            room_key: cloudSyncCfg.room,
+            title_key: normalizeTitleKey(r.title),
+            payload: buildShareableClipPayload(r),
+            updated_at: new Date().toISOString()
+          }));
+
+        if (upsertRows.length > 0) {
+          const postRes = await fetch(`${cloudSyncCfg.url}/rest/v1/clip_vault_sync`, {
+            method: 'POST',
+            headers: { ...headers, 'Prefer': 'resolution=merge-duplicates' },
+            body: JSON.stringify(upsertRows)
+          });
+          if (!postRes.ok) throw new Error(`อัปโหลดซิงก์ไม่สำเร็จ (HTTP ${postRes.status})`);
+        }
+
+        if (pulledNew > 0 || pulledUpdated > 0) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
+          if (!state.selectedId && state.records[0]) state.selectedId = state.records[0].id;
+          renderFilters();
+          renderList();
+          renderDetail();
+        }
+        if (showFeedback) {
+          triggerHaptic('LIGHT');
+          showToast(`ซิงก์สำเร็จ! รับใหม่ ${pulledNew} คลิป, อัปเดต ${pulledUpdated} คลิป, ส่งขึ้น ${upsertRows.length} คลิป`, 'success');
+        }
+      } catch (err) {
+        if (showFeedback) showToast('ซิงก์ไม่สำเร็จ: ' + err.message, 'error');
+      }
+    }
+
+    function scheduleCloudSync() {
+      if (!isCloudSyncEnabled()) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => syncWithSupabase(false), 1200);
+    }
+
+    // Wrap saveLocalRecords so edits automatically sync to iOS <-> Web when cloud sync is enabled
+    const _origSaveLocalRecords = saveLocalRecords;
+    saveLocalRecords = function () {
+      _origSaveLocalRecords();
+      scheduleCloudSync();
+    };
+
+    function registerOfflineServiceWorker() {
+      if ('serviceWorker' in navigator && !isCapacitorNative() && window.location.protocol === 'https:') {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    }
+
     /* ================= Init ================= */
     async function initApp() {
       loadLocalState();
+      loadSupabaseSyncConfig();
+      initNativeBridge();
+      registerOfflineServiceWorker();
       renderFilters();
       renderList();
       const clip = getSelectedClip();
@@ -4065,6 +4432,9 @@
       await refreshStorageStats();
       renderDetail();
       checkIncomingLink();
+      if (isCloudSyncEnabled()) {
+        syncWithSupabase(false);
+      }
     }
 
     initApp();

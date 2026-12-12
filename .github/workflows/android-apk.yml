@@ -1,0 +1,55 @@
+name: Build Android APK (Free Personal Install)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17 (for Capacitor Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Capacitor & build Android project
+        run: |
+          npm install
+          npm run android:init
+
+      - name: Build installable Android APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/ClipStudioVault-Android.apk
+          ls -lh dist/ClipStudioVault-Android.apk
+
+      - name: Upload ClipStudioVault-Android.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClipStudioVault-Android-APK
+          path: dist/ClipStudioVault-Android.apk
+          retention-days: 30
