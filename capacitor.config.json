@@ -4,7 +4,8 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "https",
+    "url": "https://isaradec16-eng.github.io/clip-studio-vault/",
+    "cleartext": false,
     "allowNavigation": [
       "isaradec16-eng.github.io",
       "*.supabase.co"

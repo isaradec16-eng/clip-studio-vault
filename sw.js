@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clip-studio-vault-v4';
+const CACHE_NAME = 'clip-studio-vault-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -29,13 +29,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML so updates appear immediately, fallback to cache offline
+  // Always fetch freshest HTML from network (bypassing HTTP cache), fallback to cache when offline
   if (event.request.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-cache' })
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
           return res;
         })
         .catch(() => caches.match('./index.html'))
@@ -43,7 +45,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for icons/manifest/static assets
+  // Cache-first for static icons/manifest
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
