@@ -331,11 +331,27 @@
 
     .btn-danger {
       color: var(--danger);
-      border-color: transparent;
+      border-color: rgba(185, 28, 28, 0.32);
+      background: var(--danger-bg);
     }
     .btn-danger:hover {
-      background: var(--danger-bg);
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+    .clip-item-delete {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--danger);
+      background: var(--danger-bg);
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      transition: all 0.15s;
+    }
+    .clip-item-delete:hover {
+      background: var(--danger);
+      color: #FFFFFF;
     }
 
     /* Main Split Workspace */
@@ -1726,7 +1742,10 @@
       </form>
 
       <div class="modal-foot">
-        <span style="font-size:12px;color:var(--text-muted);">หมายเหตุ: ไฟล์คลิปเต็ม / คลิปแยก 3 ช็อต / ภาพที่เจนได้ สามารถเพิ่มและเปิดเล่นได้ทันทีในแท็บ "คลังสื่อที่สร้างเสร็จ"</span>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="btn-editor-delete" class="btn-secondary btn-danger" style="display:none;" onclick="deleteCurrentEditingClip()">🗑️ ลบโปรเจกต์นี้</button>
+          <span style="font-size:12px;color:var(--text-muted);">หมายเหตุ: ไฟล์คลิปเต็ม / คลิปแยก 3 ช็อต / ภาพที่เจนได้ สามารถเพิ่มและเปิดเล่นได้ทันทีในแท็บ "คลังสื่อที่สร้างเสร็จ"</span>
+        </div>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-secondary" onclick="closeEditor()">ยกเลิก</button>
           <button type="submit" form="clip-form" class="btn-primary">บันทึกรายละเอียดคลิป</button>
@@ -1735,7 +1754,7 @@
     </div>
   </div>
 
-  <!-- Local Storage, Backup & iOS <-> Web Sync Modal -->
+  <!-- Local Storage, Backup & Android <-> Web Sync Modal -->
   <div id="backup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
     <div class="modal" style="max-width:600px;">
       <div class="modal-head">
@@ -1818,7 +1837,7 @@ create policy "allow_room_sync" on clip_vault_sync
 
         <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <a href="./privacy.html" target="_blank" rel="noopener" style="font-size:12px;">นโยบายความเป็นส่วนตัว (Privacy Policy) ↗</a>
-          <button type="button" class="btn-secondary" onclick="loadSampleClip()">เพิ่มคลิปตัวอย่าง 1 รายการ</button>
+          <button type="button" class="btn-secondary btn-danger" onclick="deleteAllClips()">🗑️ ลบโปรเจกต์ทั้งหมด</button>
         </div>
       </div>
     </div>
@@ -2146,53 +2165,6 @@ create policy "allow_room_sync" on clip_vault_sync
       };
     }
 
-    function createDemoClip() {
-      const now = formatNow();
-      return {
-        id: 'clip_demo_001',
-        createdAt: now,
-        updatedAt: now,
-        status: 'กำลังสร้างช็อต',
-        platform: 'YouTube Shorts',
-        title: '3 วินาทีเปลี่ยนมุมห้องธรรมดา ให้ดูอบอุ่นเหมือนคาเฟ่ญี่ปุ่น',
-        description: 'ลองเปลี่ยนแค่แสงไฟ โทนไม้ และต้นไม้เล็กๆ 1 กระถาง มุมห้องเดิมจะน่านั่งขึ้นทันทีแบบไม่ต้องรีโนเวทใหญ่!',
-        tags: '#แต่งห้องมินิมอล, #ไอเดียแต่งบ้าน, #คาเฟ่ญี่ปุ่น, #AIVideo, #Shorts',
-        sourceLink: '',
-        shots: [
-          {
-            script: 'เปิดฉากด้วยมุมห้องเปล่าโทนเย็น แสงแดดตอนเช้าสาดเข้าหน้าต่าง จากนั้นค่อยๆ แพนกล้องเข้าใกล้โต๊ะไม้เรียบๆ',
-            voiceover: 'รู้ไหมครับ แค่เปลี่ยน 3 อย่างเล็กๆ ห้องธรรมดาของคุณก็กลายเป็นคาเฟ่ญี่ปุ่นได้ทันที',
-            imagePrompt: 'Minimalist Japanese apartment corner at morning, soft cool natural light through sheer curtain, plain wooden desk, photorealistic, architectural photography, 9:16 vertical, 8k',
-            flowPrompt: 'Slow cinematic push-in toward the wooden desk as morning sunlight softly moves across the wall, calm atmosphere, natural handheld motion, 9:16'
-          },
-          {
-            script: 'ตัดภาพมาที่โคมไฟตั้งโต๊ะแสงวอร์มไวท์เปิดสว่างขึ้น พร้อมแก้วกาแฟดริปมีไอน้ำลอยเบาๆ และต้นไทรใบสักวางมุมห้อง',
-            voiceover: 'อย่างแรกคือไฟวอร์มไวท์อบอุ่น ตามด้วยมุมกาแฟหอมๆ และสีเขียวจากต้นไม้สักหนึ่งกระถาง',
-            imagePrompt: 'Cozy Japanese cafe style room corner, warm 2700K table lamp glowing, ceramic pour-over coffee mug with gentle steam, small indoor fiddle leaf fig plant, warm oak textures, photorealistic, 9:16 vertical',
-            flowPrompt: 'Gentle dolly slide right showing warm lamp light turning on, subtle steam rising smoothly from the coffee mug, soft shallow depth of field, 9:16'
-          },
-          {
-            script: 'ภาพมุมกว้างเห็นทั้งมุมห้องที่อบอุ่นสมบูรณ์แบบ บรรยากาศสงบเงียบเหมาะกับการพักผ่อนและอ่านหนังสือ',
-            voiceover: 'แค่นี้ก็ได้มุมพักใจที่อยากกลับบ้านมานั่งทุกวันแล้วครับ ลองเอาไปปรับใช้กันดูนะ',
-            imagePrompt: 'Wide vertical shot of completed warm Japanese minimalist living corner, glowing table lamp, wooden shelf with books, indoor plant, cozy golden hour ambiance, architectural digest style, 9:16',
-            flowPrompt: 'Slow smooth pull-back revealing the entire cozy Japanese cafe-style corner bathed in warm afternoon glow, peaceful cinematic finish, 9:16'
-          }
-        ],
-        cta: 'ถ้าชอบไอเดียแต่งห้องโทนอบอุ่นแบบนี้ กดติดตามไว้ได้เลย และคอมเมนต์บอกหน่อยว่าอยากให้จัดมุมไหนต่อ!',
-        nextTopics: 'จัดโต๊ะทำงานมินิมอลงบไม่เกิน 1,500 บาท\nเลือกอุณหภูมิแสงไฟห้องนอนให้หลับสบายขึ้น\n5 ต้นไม้ฟอกอากาศที่เลี้ยงในห้องแอร์รอดง่ายที่สุด',
-        media: {
-          fullVideo: emptyMediaSlot(),
-          shot1Video: emptyMediaSlot(),
-          shot2Video: emptyMediaSlot(),
-          shot3Video: emptyMediaSlot(),
-          shot1Image: emptyMediaSlot(),
-          shot2Image: emptyMediaSlot(),
-          shot3Image: emptyMediaSlot(),
-          extraImages: []
-        }
-      };
-    }
-
     function formatNow() {
       const d = new Date();
       const pad = (n) => String(n).padStart(2, '0');
@@ -2246,21 +2218,35 @@ create policy "allow_room_sync" on clip_vault_sync
       return !!(slotObj && (slotObj.url || slotObj.blobId));
     }
 
+    const DEMO_CLEANED_KEY = 'clip_studio_vault_demo_removed_v1';
+
     function loadLocalState() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         if (Array.isArray(saved) && saved.length > 0) {
-          state.records = saved.map(normalizeRecord);
-        } else if (saved === null) {
-          state.records = [createDemoClip()];
-          saveLocalRecords();
+          let records = saved.map(normalizeRecord);
+          // ลบคลิปตัวอย่างเดิมที่เคยถูกสร้างอัตโนมัติออกจากเครื่องทันที 1 ครั้ง
+          if (!localStorage.getItem(DEMO_CLEANED_KEY)) {
+            const beforeLen = records.length;
+            records = records.filter((r) => !String(r.id || '').startsWith('clip_demo_'));
+            localStorage.setItem(DEMO_CLEANED_KEY, '1');
+            if (records.length !== beforeLen) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            }
+          }
+          state.records = records;
+        } else {
+          state.records = [];
+          localStorage.setItem(DEMO_CLEANED_KEY, '1');
         }
       } catch (e) {
-        state.records = [createDemoClip()];
+        state.records = [];
       }
 
       if (state.records.length > 0) {
         state.selectedId = state.records[0].id;
+      } else {
+        state.selectedId = null;
       }
 
       const savedTheme = localStorage.getItem(THEME_KEY);
@@ -2475,8 +2461,8 @@ create policy "allow_room_sync" on clip_vault_sync
       if (filtered.length === 0) {
         listEl.innerHTML = `
           <div style="text-align:center;padding:36px 16px;color:var(--text-muted);font-size:13.5px;">
-            ไม่พบคลิปที่ตรงกับเงื่อนไข<br/>
-            <button class="btn-secondary" style="margin-top:12px;" onclick="openEditor()">+ สร้างคลิปใหม่</button>
+            ${state.records.length === 0 ? 'ยังไม่มีโปรเจกต์ในคลัง' : 'ไม่พบโปรเจกต์ที่ตรงกับเงื่อนไข'}<br/>
+            <button class="btn-secondary" style="margin-top:12px;" onclick="openEditor()">+ สร้างโปรเจกต์ใหม่</button>
           </div>`;
         return;
       }
@@ -2487,7 +2473,7 @@ create policy "allow_room_sync" on clip_vault_sync
         const imgCount = IMAGE_SLOTS.filter((k) => isSlotFilled(m[k])).length + (m.extraImages ? m.extraImages.length : 0);
         const statusCls = STATUS_CLASS[rec.status] || 'status-draft';
         return `
-          <button class="clip-item ${isActive ? 'active' : ''}" onclick="selectClip('${escapeHtml(rec.id)}')">
+          <div class="clip-item ${isActive ? 'active' : ''}" role="button" tabindex="0" onclick="selectClip('${escapeHtml(rec.id)}')" onkeydown="if(event.key==='Enter')selectClip('${escapeHtml(rec.id)}')">
             <div class="clip-item-top">
               <div class="clip-item-title">${escapeHtml(rec.title || '(ยังไม่มีชื่อคลิป)')}</div>
               <span class="status-badge ${statusCls}">${escapeHtml(rec.status || 'ร่าง')}</span>
@@ -2500,10 +2486,10 @@ create policy "allow_room_sync" on clip_vault_sync
               <span class="asset-chip ${imgCount > 0 ? 'ready' : ''}">ภาพ ${imgCount}</span>
             </div>
             <div class="clip-item-meta">
-              <span>${escapeHtml(rec.platform || 'YouTube Shorts')}</span>
-              <span>${escapeHtml((rec.updatedAt || rec.createdAt || '').slice(0, 10))}</span>
+              <span>${escapeHtml(rec.platform || 'YouTube Shorts')} • ${escapeHtml((rec.updatedAt || rec.createdAt || '').slice(0, 10))}</span>
+              <button type="button" class="clip-item-delete" onclick="event.stopPropagation(); deleteClip('${escapeHtml(rec.id)}')" title="ลบโปรเจกต์นี้">🗑️ ลบ</button>
             </div>
-          </button>
+          </div>
         `;
       }).join('');
     }
@@ -2591,8 +2577,8 @@ create policy "allow_room_sync" on clip_vault_sync
                 ${STATUS_LIST.map((st) => `<option value="${escapeHtml(st)}" ${clip.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
               </select>
               <button class="btn-secondary" onclick="openEditor('${escapeHtml(clip.id)}')">✏️ แก้ไข</button>
-              <button class="btn-secondary" onclick="duplicateClip('${escapeHtml(clip.id)}')" title="ทำสำเนาคลิปนี้">คัดลอกชุด</button>
-              <button class="btn-secondary btn-danger" onclick="deleteClip('${escapeHtml(clip.id)}')" title="ลบคลิปนี้">ลบ</button>
+              <button class="btn-secondary" onclick="duplicateClip('${escapeHtml(clip.id)}')" title="ทำสำเนาโปรเจกต์นี้">คัดลอกชุด</button>
+              <button class="btn-secondary btn-danger" onclick="deleteClip('${escapeHtml(clip.id)}')" title="ลบโปรเจกต์นี้">🗑️ ลบโปรเจกต์</button>
             </div>
           </div>
         </div>
@@ -3254,7 +3240,7 @@ create policy "allow_room_sync" on clip_vault_sync
     async function deleteClip(id) {
       const clip = state.records.find((r) => r.id === id);
       if (!clip) return;
-      if (!confirm(`ต้องการลบ "${clip.title || 'คลิปนี้'}" และไฟล์สื่อทั้งหมดของคลิปนี้ออกจากเว็บแอปใช่หรือไม่?`)) return;
+      if (!confirm(`ต้องการลบโปรเจกต์ "${clip.title || 'โปรเจกต์นี้'}" และไฟล์สื่อทั้งหมดของโปรเจกต์นี้ออกจากเว็บแอปใช่หรือไม่?`)) return;
       try {
         await idbDeleteBlobsForClip(id);
       } catch (e) {}
@@ -3262,12 +3248,26 @@ create policy "allow_room_sync" on clip_vault_sync
       if (state.selectedId === id) {
         state.selectedId = state.records[0] ? state.records[0].id : null;
       }
+      if (state.records.length === 0) {
+        backToListMobile();
+      }
       saveLocalRecords();
       await refreshStorageStats();
       renderFilters();
       renderList();
       renderDetail();
-      showToast('ลบรายการคลิปและไฟล์สื่อเรียบร้อยแล้ว', 'info');
+      triggerHaptic('MEDIUM');
+      showToast('ลบโปรเจกต์และไฟล์สื่อเรียบร้อยแล้ว', 'info');
+    }
+
+    async function deleteCurrentEditingClip() {
+      const editId = document.getElementById('f-id').value;
+      if (!editId) return;
+      const prevCount = state.records.length;
+      await deleteClip(editId);
+      if (state.records.length < prevCount) {
+        closeEditor();
+      }
     }
 
     /* ================= Editor Modal ================= */
@@ -3351,7 +3351,9 @@ create policy "allow_room_sync" on clip_vault_sync
       const clip = isEdit ? state.records.find((r) => r.id === editId) : createEmptyClip(prefillTitle);
       if (!clip) return;
 
-      document.getElementById('editor-modal-title').textContent = isEdit ? 'แก้ไขรายละเอียดคลิป' : 'เพิ่มรายละเอียดคลิปใหม่';
+      document.getElementById('editor-modal-title').textContent = isEdit ? 'แก้ไขรายละเอียดโปรเจกต์' : 'เพิ่มโปรเจกต์คลิปใหม่';
+      const delBtn = document.getElementById('btn-editor-delete');
+      if (delBtn) delBtn.style.display = isEdit ? 'inline-flex' : 'none';
       document.getElementById('smart-paste-panel').style.display = 'none';
       document.getElementById('smart-paste-input').value = '';
 
@@ -3657,17 +3659,36 @@ create policy "allow_room_sync" on clip_vault_sync
       reader.readAsText(file);
     }
 
-    function loadSampleClip() {
-      const demo = createDemoClip();
-      demo.id = 'clip_demo_' + Date.now();
-      state.records.unshift(demo);
-      state.selectedId = demo.id;
+    async function deleteAllClips() {
+      if (state.records.length === 0) {
+        showToast('ไม่มีโปรเจกต์ในคลังให้ลบ', 'info');
+        return;
+      }
+      if (!confirm(`ต้องการลบโปรเจกต์ทั้งหมด ${state.records.length} รายการ และไฟล์วิดีโอ/ภาพทั้งหมดที่เก็บในเครื่องใช่หรือไม่?\n(ไม่สามารถกู้คืนได้ เว้นแต่ได้ส่งออกไฟล์ .json ไว้)`)) return;
+      try {
+        const db = await openMediaDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        blobUrlCache.forEach((entry) => {
+          try { URL.revokeObjectURL(entry.objectUrl); } catch (e) {}
+        });
+        blobUrlCache.clear();
+      } catch (e) {}
+      state.records = [];
+      state.selectedId = null;
+      backToListMobile();
       saveLocalRecords();
+      await refreshStorageStats();
       renderFilters();
       renderList();
       renderDetail();
       closeBackupModal();
-      showToast('เพิ่มคลิปตัวอย่างเรียบร้อยแล้ว', 'success');
+      triggerHaptic('MEDIUM');
+      showToast('ลบโปรเจกต์ทั้งหมดเรียบร้อยแล้ว', 'info');
     }
 
     /* ================= Lightbox ================= */
