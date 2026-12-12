@@ -1584,7 +1584,8 @@
 
         <div class="form-group">
           <label class="form-label" for="f-title">ชื่อคลิป (Title) *</label>
-          <input id="f-title" type="text" class="form-input" required placeholder="เช่น 3 นิสัยเล็กๆ ที่ทำให้ห้องดูแพงขึ้นทันที" />
+          <input id="f-title" type="text" class="form-input" required placeholder="เช่น 3 นิสัยเล็กๆ ที่ทำให้ห้องดูแพงขึ้นทันที" oninput="checkEditorTitleDuplicate()" />
+          <div id="title-dup-alert" style="display:none;margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--warning-bg);border:1px solid var(--warning);font-size:12.5px;color:var(--text);"></div>
         </div>
 
         <div class="form-grid-2">
@@ -3215,6 +3216,80 @@
     }
 
     /* ================= Editor Modal ================= */
+    /* ================= Title-Based Import Detection Engine ================= */
+    function normalizeTitleKey(title) {
+      return String(title || '')
+        .replace(/^["'“”‘’「」『』\s]+|["'“”‘’「」『』\s]+$/g, '')
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function findExistingClipByTitle(title, excludeId = '') {
+      const key = normalizeTitleKey(title);
+      if (!key) return null;
+      return state.records.find((r) => r.id !== excludeId && normalizeTitleKey(r.title) === key) || null;
+    }
+
+    function mergeClipFieldsIntoTarget(target, incoming, overwriteEmpty = false) {
+      if (incoming.title) target.title = incoming.title;
+      if (overwriteEmpty || incoming.description) target.description = incoming.description || '';
+      if (overwriteEmpty || incoming.tags) target.tags = incoming.tags || '';
+      if (incoming.platform) target.platform = incoming.platform;
+      if (incoming.status && STATUS_LIST.includes(incoming.status) && (overwriteEmpty || incoming.status !== 'ร่าง')) {
+        target.status = incoming.status;
+      }
+      if (overwriteEmpty || incoming.sourceLink) target.sourceLink = incoming.sourceLink || '';
+      if (overwriteEmpty || incoming.cta) target.cta = incoming.cta || '';
+      if (overwriteEmpty || incoming.nextTopics) target.nextTopics = incoming.nextTopics || '';
+
+      [0, 1, 2].forEach((i) => {
+        const incShot = (incoming.shots && incoming.shots[i]) || {};
+        if (!target.shots[i]) {
+          target.shots[i] = { script: '', voiceover: '', imagePrompt: '', flowPrompt: '' };
+        }
+        ['script', 'voiceover', 'imagePrompt', 'flowPrompt'].forEach((k) => {
+          if (overwriteEmpty || incShot[k]) {
+            target.shots[i][k] = incShot[k] || '';
+          }
+        });
+      });
+
+      target.updatedAt = formatNow();
+      return target;
+    }
+
+    function checkEditorTitleDuplicate() {
+      const alertEl = document.getElementById('title-dup-alert');
+      if (!alertEl) return null;
+      const editId = document.getElementById('f-id').value;
+      const titleVal = document.getElementById('f-title').value;
+      const existing = findExistingClipByTitle(titleVal, editId);
+
+      if (!existing) {
+        alertEl.style.display = 'none';
+        alertEl.innerHTML = '';
+        return null;
+      }
+
+      const assets = countMediaAssets(existing);
+      const prevChecked = document.getElementById('f-merge-existing') ? document.getElementById('f-merge-existing').checked : true;
+      alertEl.style.display = 'block';
+      alertEl.innerHTML = `
+        <div style="font-weight:700;margin-bottom:4px;">🔍 ตรวจพบ "ชื่อคลิป" ซ้ำกับรายการที่มีอยู่ในคลังแล้ว</div>
+        <div style="font-family:var(--font-body);font-size:13px;color:var(--text-secondary);margin-bottom:8px;">
+          รายการเดิม: <strong>${escapeHtml(existing.title)}</strong> (สถานะ: ${escapeHtml(existing.status)} • สื่อที่เก็บไว้: ${assets.totalFilled} รายการ • อัปเดต ${escapeHtml(existing.updatedAt || '-')})
+        </div>
+        ${!editId ? `
+          <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:600;color:var(--text);">
+            <input type="checkbox" id="f-merge-existing" ${prevChecked ? 'checked' : ''} />
+            <span>🔄 อัปเดตรวมเข้าคลิปเดิม (เก็บไฟล์วิดีโอ/ภาพเดิมไว้ครบ ไม่สร้างรายการซ้ำ)</span>
+          </label>
+        ` : `<div style="font-size:12px;color:var(--warning);">หมายเหตุ: มีคลิปอื่นใช้ชื่อนี้อยู่แล้ว</div>`}
+      `;
+      return existing;
+    }
+
+    /* ================= Editor Modal ================= */
     function openEditor(editId = null, prefillTitle = '') {
       const modal = document.getElementById('editor-modal');
       const isEdit = !!editId;
@@ -3245,6 +3320,7 @@
       document.getElementById('f-cta').value = clip.cta || '';
       document.getElementById('f-nextTopics').value = clip.nextTopics || '';
 
+      checkEditorTitleDuplicate();
       modal.classList.add('open');
       setTimeout(() => document.getElementById('f-title').focus(), 60);
     }
@@ -3257,34 +3333,46 @@
       e.preventDefault();
       const editId = document.getElementById('f-id').value;
       const now = formatNow();
+      const formData = {
+        title: document.getElementById('f-title').value.trim(),
+        status: document.getElementById('f-status').value,
+        platform: document.getElementById('f-platform').value,
+        description: document.getElementById('f-description').value.trim(),
+        tags: document.getElementById('f-tags').value.trim(),
+        sourceLink: document.getElementById('f-sourceLink').value.trim(),
+        shots: [1, 2, 3].map((n) => ({
+          script: document.getElementById(`f-s${n}-script`).value.trim(),
+          voiceover: document.getElementById(`f-s${n}-voiceover`).value.trim(),
+          imagePrompt: document.getElementById(`f-s${n}-imagePrompt`).value.trim(),
+          flowPrompt: document.getElementById(`f-s${n}-flowPrompt`).value.trim()
+        })),
+        cta: document.getElementById('f-cta').value.trim(),
+        nextTopics: document.getElementById('f-nextTopics').value.trim()
+      };
+
       let record;
+      let mergedByTitle = false;
 
       if (editId) {
         record = state.records.find((r) => r.id === editId);
         if (!record) return;
+        mergeClipFieldsIntoTarget(record, formData, true);
       } else {
-        record = createEmptyClip();
-        state.records.unshift(record);
+        const existingByTitle = findExistingClipByTitle(formData.title);
+        const mergeCheckbox = document.getElementById('f-merge-existing');
+        if (existingByTitle && mergeCheckbox && mergeCheckbox.checked) {
+          record = existingByTitle;
+          mergeClipFieldsIntoTarget(record, formData, false);
+          mergedByTitle = true;
+        } else {
+          record = createEmptyClip();
+          mergeClipFieldsIntoTarget(record, formData, true);
+          record.createdAt = now;
+          state.records.unshift(record);
+        }
       }
 
-      record.title = document.getElementById('f-title').value.trim();
-      record.status = document.getElementById('f-status').value;
-      record.platform = document.getElementById('f-platform').value;
-      record.description = document.getElementById('f-description').value.trim();
-      record.tags = document.getElementById('f-tags').value.trim();
-      record.sourceLink = document.getElementById('f-sourceLink').value.trim();
-
-      record.shots = [1, 2, 3].map((n) => ({
-        script: document.getElementById(`f-s${n}-script`).value.trim(),
-        voiceover: document.getElementById(`f-s${n}-voiceover`).value.trim(),
-        imagePrompt: document.getElementById(`f-s${n}-imagePrompt`).value.trim(),
-        flowPrompt: document.getElementById(`f-s${n}-flowPrompt`).value.trim()
-      }));
-
-      record.cta = document.getElementById('f-cta').value.trim();
-      record.nextTopics = document.getElementById('f-nextTopics').value.trim();
       record.updatedAt = now;
-
       state.selectedId = record.id;
       if (!editId) {
         state.activeTab = 'details';
@@ -3299,7 +3387,14 @@
       if (!editId) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      showToast(editId ? 'อัปเดตรายละเอียดคลิปแล้ว' : 'สร้างรายการคลิปใหม่แล้ว', 'success');
+      showToast(
+        mergedByTitle
+          ? `ตรวจพบชื่อคลิปเดิม — อัปเดตรวมเข้า "${record.title}" เรียบร้อยแล้ว`
+          : editId
+            ? 'อัปเดตรายละเอียดคลิปแล้ว'
+            : 'สร้างรายการคลิปใหม่แล้ว',
+        'success'
+      );
     }
 
     /* ================= Smart Paste AI Parser ================= */
@@ -3422,8 +3517,15 @@
       setIfVal('f-cta', parsed.cta);
       setIfVal('f-nextTopics', parsed.nextTopics);
 
+      const dupMatch = checkEditorTitleDuplicate();
+
       if (filledCount > 0) {
-        showToast(`แยกข้อมูลลงฟอร์มสำเร็จ ${filledCount} ช่อง!`, 'success');
+        showToast(
+          dupMatch
+            ? `แยกข้อมูลสำเร็จ ${filledCount} ช่อง (ตรวจพบชื่อคลิปซ้ำในคลัง — พร้อมอัปเดตรวมเข้าคลิปเดิม)`
+            : `แยกข้อมูลลงฟอร์มสำเร็จ ${filledCount} ช่อง!`,
+          'success'
+        );
         document.getElementById('smart-paste-panel').style.display = 'none';
       } else {
         showToast('ไม่พบหัวข้อที่ตรงรูปแบบ ลองตรวจสอบว่ามีคำว่า ชื่อคลิป:, บท:, พากย์:, Prompt ภาพ: ฯลฯ', 'error');
@@ -3465,10 +3567,26 @@
           const items = Array.isArray(parsed) ? parsed : parsed.records;
           if (!Array.isArray(items)) throw new Error('รูปแบบไฟล์ไม่ถูกต้อง');
           const normalized = items.map(normalizeRecord);
-          if (!confirm(`พบข้อมูล ${normalized.length} คลิป ต้องการนำเข้ามารวมกับรายการปัจจุบันหรือไม่?`)) return;
-          const existingIds = new Set(state.records.map((r) => r.id));
+
+          let dupCount = 0;
           normalized.forEach((rec) => {
-            if (!existingIds.has(rec.id)) state.records.unshift(rec);
+            if (findExistingClipByTitle(rec.title)) dupCount++;
+          });
+          const newCount = normalized.length - dupCount;
+
+          if (!confirm(`พบข้อมูล ${normalized.length} คลิป (เพิ่มใหม่ ${newCount} คลิป, ชื่อคลิปตรงกับที่มีอยู่ ${dupCount} คลิป)\n\nระบบจะอัปเดตข้อมูลเข้าคลิปเดิมตาม "ชื่อคลิป" โดยเก็บไฟล์สื่อเดิมไว้ครบ ยืนยันการนำเข้าหรือไม่?`)) return;
+
+          let added = 0;
+          let updated = 0;
+          normalized.forEach((rec) => {
+            const existing = findExistingClipByTitle(rec.title);
+            if (existing) {
+              mergeClipFieldsIntoTarget(existing, rec, false);
+              updated++;
+            } else {
+              state.records.unshift(rec);
+              added++;
+            }
           });
           if (!state.selectedId && state.records[0]) state.selectedId = state.records[0].id;
           saveLocalRecords();
@@ -3476,7 +3594,7 @@
           renderList();
           renderDetail();
           closeBackupModal();
-          showToast(`นำเข้าข้อมูลสำเร็จ (${normalized.length} คลิป)`, 'success');
+          showToast(`นำเข้าสำเร็จ: เพิ่มใหม่ ${added} คลิป, อัปเดตตามชื่อคลิป ${updated} คลิป`, 'success');
         } catch (err) {
           showToast('นำเข้าไม่สำเร็จ: ' + err.message, 'error');
         }
@@ -3755,14 +3873,17 @@
     function showClaudeImportModal(clip, sourceName = 'Claude') {
       pendingClaudeImport = clip;
       const summary = countFilledClipFields(clip);
-      const existingDup = state.records.find((r) => (r.title || '').trim().toLowerCase() === (clip.title || '').trim().toLowerCase());
+      const existingDup = findExistingClipByTitle(clip.title);
+      const existingAssets = existingDup ? countMediaAssets(existingDup) : null;
 
-      document.getElementById('claude-import-title').textContent = `📥 รับข้อมูลใหม่จาก ${sourceName}`;
+      document.getElementById('claude-import-title').textContent = existingDup
+        ? `🔍 ตรวจพบ "ชื่อคลิป" เดิมในคลัง (${sourceName})`
+        : `📥 รับหัวข้อ / คลิปใหม่จาก ${sourceName}`;
 
       const bodyEl = document.getElementById('claude-import-body');
       bodyEl.innerHTML = `
         <div class="field-block" style="background:var(--accent-soft);border-color:rgba(200, 75, 49, 0.25);">
-          <div class="field-label" style="color:var(--accent);margin-bottom:4px;">ชื่อคลิป / หัวข้อที่ได้รับ</div>
+          <div class="field-label" style="color:var(--accent);margin-bottom:4px;">ชื่อคลิป (Title) ที่นำเข้า</div>
           <div style="font-size:16px;font-weight:700;color:var(--text);">${escapeHtml(clip.title)}</div>
           <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;">
             <span class="platform-tag">${escapeHtml(clip.platform)}</span>
@@ -3771,6 +3892,23 @@
             ${clip.cta ? `<span class="platform-tag">มี CTA</span>` : ''}
           </div>
         </div>
+
+        ${existingDup ? `
+          <div class="info-box" style="background:var(--warning-bg);border-color:var(--warning);color:var(--text);">
+            <div style="font-weight:700;margin-bottom:4px;">🔍 ตรวจจับการนำเข้าด้วย "ชื่อคลิป": พบชื่อคลิปนี้ในคลังแล้ว</div>
+            <div style="font-family:var(--font-body);font-size:13.5px;">
+              คลิปเดิม: <strong>${escapeHtml(existingDup.title)}</strong><br/>
+              สถานะ: <strong>${escapeHtml(existingDup.status)}</strong> • สื่อที่เก็บไว้แล้ว: <strong>${existingAssets.totalFilled} รายการ</strong> • อัปเดตล่าสุด ${escapeHtml(existingDup.updatedAt || '-')}
+            </div>
+            <div style="font-size:12px;margin-top:6px;color:var(--text-secondary);">
+              แนะนำกด <strong>"อัปเดตรวมเข้าคลิปเดิม"</strong> เพื่อเติมรายละเอียดใหม่โดยเก็บไฟล์วิดีโอ/ภาพเดิมไว้ครบทั้งหมด
+            </div>
+          </div>
+        ` : `
+          <div class="info-box" style="background:var(--success-bg);border-color:var(--success);color:var(--text);">
+            <strong>🆕 ตรวจจับด้วย "ชื่อคลิป":</strong> ยังไม่มีชื่อคลิปนี้ในคลัง พร้อมบันทึกเป็นรายการใหม่ได้ทันที
+          </div>
+        `}
 
         ${clip.description ? `
           <div class="field-block">
@@ -3794,22 +3932,32 @@
             </div>
           </div>
         ` : ''}
-
-        ${existingDup ? `
-          <div class="info-box" style="border-color:var(--warning);color:var(--text);">
-            ⚠️ พบคลิปชื่อเดียวกันอยู่ในคลังแล้ว (อัปเดตล่าสุด ${escapeHtml(existingDup.updatedAt || '-')}) — คุณสามารถเลือก <strong>อัปเดตทับคลิปเดิม</strong> หรือ <strong>บันทึกเป็นคลิปใหม่</strong> ได้
-          </div>
-        ` : ''}
       `;
 
       const actionsEl = document.getElementById('claude-import-actions');
-      actionsEl.innerHTML = `
-        <button type="button" class="btn-secondary" onclick="confirmClaudeImportEdit()">✏️ แก้ไขก่อนบันทึก</button>
-        ${existingDup ? `<button type="button" class="btn-secondary" onclick="confirmClaudeImportUpdate('${escapeHtml(existingDup.id)}')">🔄 อัปเดตคลิปเดิม</button>` : ''}
-        <button type="button" class="btn-primary" onclick="confirmClaudeImportSave()">✅ บันทึกเข้าคลังทันที</button>
-      `;
+      if (existingDup) {
+        actionsEl.innerHTML = `
+          <button type="button" class="btn-secondary" onclick="openExistingClipFromImport('${escapeHtml(existingDup.id)}')">📂 เปิดดูคลิปเดิม</button>
+          <button type="button" class="btn-secondary" onclick="confirmClaudeImportSave()">➕ บันทึกแยกเป็นคลิปใหม่</button>
+          <button type="button" class="btn-secondary" onclick="confirmClaudeImportEdit()">✏️ แก้ไขก่อนบันทึก</button>
+          <button type="button" class="btn-primary" onclick="confirmClaudeImportUpdate('${escapeHtml(existingDup.id)}')">🔄 อัปเดตรวมเข้าคลิปเดิม</button>
+        `;
+      } else {
+        actionsEl.innerHTML = `
+          <button type="button" class="btn-secondary" onclick="confirmClaudeImportEdit()">✏️ แก้ไขก่อนบันทึก</button>
+          <button type="button" class="btn-primary" onclick="confirmClaudeImportSave()">✅ บันทึกเป็นคลิปใหม่ทันที</button>
+        `;
+      }
 
       document.getElementById('claude-import-modal').classList.add('open');
+    }
+
+    function openExistingClipFromImport(existingId) {
+      pendingClaudeImport = null;
+      document.getElementById('claude-import-modal').classList.remove('open');
+      cleanUrlAfterImport();
+      selectClip(existingId);
+      showToast('เปิดรายการคลิปเดิมที่ตรงกับชื่อคลิปแล้ว', 'info');
     }
 
     function confirmClaudeImportSave() {
@@ -3830,7 +3978,7 @@
       renderList();
       renderDetail();
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast(`นำเข้า "${clip.title}" จาก Claude เรียบร้อยแล้ว!`, 'success');
+      showToast(`นำเข้า "${clip.title}" เรียบร้อยแล้ว!`, 'success');
     }
 
     function confirmClaudeImportUpdate(existingId) {
@@ -3840,30 +3988,19 @@
         confirmClaudeImportSave();
         return;
       }
-      const inc = pendingClaudeImport;
-      if (inc.title) target.title = inc.title;
-      if (inc.description) target.description = inc.description;
-      if (inc.tags) target.tags = inc.tags;
-      if (inc.platform) target.platform = inc.platform;
-      if (inc.sourceLink) target.sourceLink = inc.sourceLink;
-      if (inc.cta) target.cta = inc.cta;
-      if (inc.nextTopics) target.nextTopics = inc.nextTopics;
-      [0, 1, 2].forEach((i) => {
-        ['script', 'voiceover', 'imagePrompt', 'flowPrompt'].forEach((k) => {
-          if (inc.shots[i] && inc.shots[i][k]) target.shots[i][k] = inc.shots[i][k];
-        });
-      });
-      target.updatedAt = formatNow();
+      mergeClipFieldsIntoTarget(target, pendingClaudeImport, false);
       state.selectedId = target.id;
       state.activeTab = 'details';
       saveLocalRecords();
       pendingClaudeImport = null;
       document.getElementById('claude-import-modal').classList.remove('open');
       cleanUrlAfterImport();
+      document.getElementById('workspace').classList.add('mobile-detail');
       renderFilters();
       renderList();
       renderDetail();
-      showToast(`อัปเดตข้อมูล "${target.title}" เรียบร้อยแล้ว!`, 'success');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`ตรวจพบชื่อคลิปเดิม — อัปเดตรวมเข้า "${target.title}" เรียบร้อยแล้ว!`, 'success');
     }
 
     function confirmClaudeImportEdit() {
@@ -3889,6 +4026,7 @@
       });
       document.getElementById('f-cta').value = inc.cta || '';
       document.getElementById('f-nextTopics').value = inc.nextTopics || '';
+      checkEditorTitleDuplicate();
     }
 
     function cancelClaudeImport() {
@@ -3902,7 +4040,12 @@
       if (!incoming) return;
       if (incoming.autoSave) {
         pendingClaudeImport = incoming.clip;
-        confirmClaudeImportSave();
+        const existingDup = findExistingClipByTitle(incoming.clip.title);
+        if (existingDup) {
+          confirmClaudeImportUpdate(existingDup.id);
+        } else {
+          confirmClaudeImportSave();
+        }
       } else {
         showClaudeImportModal(incoming.clip, incoming.sourceName);
       }
