@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1E242B" />
-  <meta name="description" content="คลังเก็บรายละเอียดการสร้างคลิป AI 3 ช็อต (Title, Description, Tags, บท, พากย์, Prompt ภาพ, Prompt Flow, CTA, หัวข้อถัดไป) และช่องเก็บไฟล์คลิปเต็ม คลิปแยก 3 ช็อต และภาพที่เจนได้ เชื่อมต่อ Google Sheets และ Google Drive" />
+  <meta name="description" content="เว็บแอปเก็บรายละเอียดการสร้างคลิป AI 3 ช็อต (Title, Description, Tags, บท, พากย์, Prompt ภาพ, Prompt Flow, CTA, หัวข้อถัดไป) และเก็บไฟล์คลิปเต็ม คลิปแยก 3 ช็อต และภาพที่เจนได้ไว้ในเว็บแอปโดยตรง" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Clip Vault" />
@@ -229,12 +229,6 @@
       transform: scale(0.98);
     }
 
-    .btn-header.connected {
-      background: rgba(45, 212, 191, 0.16);
-      border-color: rgba(45, 212, 191, 0.35);
-      color: #99F6E4;
-    }
-
     .btn-header.icon-only {
       width: 36px;
       padding: 0;
@@ -325,6 +319,7 @@
       border-color: var(--accent);
       color: var(--accent);
       background: var(--accent-soft);
+      text-decoration: none;
     }
 
     .btn-copy.copied {
@@ -895,8 +890,8 @@
       flex: 1;
     }
 
-    /* Media Vault */
-    .drive-banner {
+    /* Local Vault Banner */
+    .vault-banner {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -909,14 +904,14 @@
       margin-bottom: 18px;
     }
 
-    .drive-banner-info {
+    .vault-banner-info {
       display: flex;
       align-items: center;
       gap: 12px;
       min-width: 0;
     }
 
-    .drive-banner-icon {
+    .vault-banner-icon {
       width: 40px;
       height: 40px;
       border-radius: 10px;
@@ -927,13 +922,7 @@
       flex-shrink: 0;
     }
 
-    .drive-banner-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    /* Media Vault Slots */
     .media-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -981,6 +970,33 @@
     .media-status-dot.ready {
       background: var(--success-bg);
       color: var(--success);
+    }
+
+    .stored-file-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .stored-file-name {
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .stored-file-size {
+      color: var(--text-muted);
+      font-size: 11px;
+      flex-shrink: 0;
     }
 
     .media-url-row {
@@ -1048,12 +1064,15 @@
       justify-content: center;
       color: var(--text-muted);
       font-size: 12px;
+      text-align: center;
+      padding: 8px;
     }
 
     .img-thumb-box.has-img {
       border-style: solid;
       border-color: var(--border);
       cursor: zoom-in;
+      padding: 0;
     }
 
     .img-thumb-box img {
@@ -1068,7 +1087,7 @@
       aspect-ratio: 16 / 9;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: #000;
+      background: #0B0D10;
       overflow: hidden;
     }
 
@@ -1078,6 +1097,7 @@
       height: 100%;
       border: 0;
       display: block;
+      object-fit: contain;
     }
 
     .extra-gallery {
@@ -1156,7 +1176,7 @@
     }
 
     .modal.modal-sm {
-      max-width: 560px;
+      max-width: 540px;
     }
 
     @keyframes modalIn {
@@ -1300,21 +1320,6 @@
       background: var(--surface);
     }
 
-    /* Setup Steps List */
-    .step-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-family: var(--font-body);
-      font-size: 14px;
-      color: var(--text-secondary);
-      padding-left: 18px;
-    }
-
-    .step-list li strong {
-      color: var(--text);
-    }
-
     .info-box {
       padding: 12px 14px;
       border-radius: var(--radius-sm);
@@ -1322,6 +1327,32 @@
       border: 1px solid var(--border);
       font-size: 13px;
       color: var(--text-secondary);
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-tile-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-tile-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     /* Lightbox */
@@ -1344,7 +1375,7 @@
 
     .lightbox-backdrop img {
       max-width: 92vw;
-      max-height: 82vh;
+      max-height: 80vh;
       border-radius: 12px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
     }
@@ -1384,13 +1415,6 @@
     @keyframes toastIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
-    }
-
-    .spin {
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
     }
 
     /* Responsive */
@@ -1436,7 +1460,8 @@
       }
       .shot-body,
       .shot-editor-grid,
-      .form-grid-2 {
+      .form-grid-2,
+      .stat-row {
         grid-template-columns: 1fr;
       }
       .toast-container {
@@ -1460,29 +1485,16 @@
       </div>
       <div class="brand-text">
         <h1 class="brand-title">Clip Studio Vault</h1>
-        <div class="brand-sub">คลังเก็บรายละเอียด 3 ช็อต &amp; ไฟล์คลิป AI</div>
+        <div class="brand-sub">คลังเก็บรายละเอียด 3 ช็อต &amp; ไฟล์คลิปในเว็บแอป</div>
       </div>
     </div>
 
     <div class="topbar-actions">
-      <button id="btn-sync-modal" class="btn-header" onclick="openSyncModal()" title="เชื่อมต่อ Google Sheets & Google Drive">
-        <svg id="sync-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
-        </svg>
-        <span id="sync-status-text" class="hide-sm">เชื่อม Google</span>
-      </button>
-
-      <button id="btn-sync-now" class="btn-header icon-only" onclick="syncFromCloud(true)" title="ดึงข้อมูลล่าสุดจาก Google Sheets" style="display:none;">
-        <svg id="sync-refresh-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
-          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
-        </svg>
-      </button>
-
-      <button class="btn-header icon-only" onclick="openBackupModal()" title="สำรอง / นำเข้าข้อมูล JSON">
+      <button id="btn-storage-modal" class="btn-header" onclick="openBackupModal()" title="พื้นที่เก็บข้อมูลในเว็บแอป & สำรองข้อมูล">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+          <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
         </svg>
+        <span id="storage-pill-text" class="hide-sm">เก็บในเว็บแอป</span>
       </button>
 
       <button id="btn-theme" class="btn-header icon-only" onclick="toggleTheme()" title="สลับโหมดสว่าง / มืด">
@@ -1514,7 +1526,7 @@
         <div id="filter-pills" class="filter-pills"></div>
         <div class="sidebar-meta">
           <span id="clip-count-label">0 คลิป</span>
-          <span id="last-sync-label">บันทึกในเครื่อง</span>
+          <span id="sidebar-storage-label">เก็บในเว็บแอป</span>
         </div>
       </div>
 
@@ -1525,7 +1537,7 @@
     <section id="detail-panel" class="detail-panel"></section>
   </main>
 
-  <!-- Hidden Reusable File Inputs for Drive Uploads -->
+  <!-- Hidden Reusable File Input for Local Storage (IndexedDB) -->
   <input id="hidden-file-input" type="file" style="display:none" />
 
   <!-- Add / Edit Clip Modal -->
@@ -1697,7 +1709,7 @@
       </form>
 
       <div class="modal-foot">
-        <span style="font-size:12px;color:var(--text-muted);">หมายเหตุ: ช่องเก็บคลิปเต็ม / 3 ช็อต / ภาพที่เจนได้ สามารถเพิ่มและอัปโหลดขึ้น Drive ได้ทันทีในแท็บ "คลังสื่อที่สร้างเสร็จ"</span>
+        <span style="font-size:12px;color:var(--text-muted);">หมายเหตุ: ไฟล์คลิปเต็ม / คลิปแยก 3 ช็อต / ภาพที่เจนได้ สามารถเพิ่มและเปิดเล่นได้ทันทีในแท็บ "คลังสื่อที่สร้างเสร็จ"</span>
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn-secondary" onclick="closeEditor()">ยกเลิก</button>
           <button type="submit" form="clip-form" class="btn-primary">บันทึกรายละเอียดคลิป</button>
@@ -1706,72 +1718,42 @@
     </div>
   </div>
 
-  <!-- Google Sheets & Drive Sync Modal -->
-  <div id="sync-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sync-modal-title">
-    <div class="modal modal-sm">
-      <div class="modal-head">
-        <h2 id="sync-modal-title">เชื่อมต่อ Google Sheets &amp; Google Drive</h2>
-        <button type="button" class="btn-ghost" onclick="closeSyncModal()" aria-label="ปิด">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="info-box">
-          <div style="font-weight:600;color:var(--text);margin-bottom:6px;">ลิงก์ฐานข้อมูลที่เตรียมไว้ให้แล้ว:</div>
-          <div style="display:flex;flex-direction:column;gap:5px;">
-            <a href="https://docs.google.com/spreadsheets/d/1JdjYp0A7OkqWpKy9l62azKhpDUunqXotHgenZbGxe5s/edit" target="_blank" rel="noopener">📊 เปิด Google Sheet: คลังเก็บรายละเอียดและไฟล์คลิป AI ↗</a>
-            <a href="https://drive.google.com/drive/folders/1KFXbnW90WrAoBSebFuObQItPO0qGQp2p" target="_blank" rel="noopener">📁 เปิดโฟลเดอร์ Google Drive: Clip Studio Vault ↗</a>
-            <a href="https://github.com/isaradec16-eng/clip-studio-vault/blob/main/Code.gs" target="_blank" rel="noopener">📄 ดูโค้ด Code.gs สำหรับนำไปวางใน Apps Script ↗</a>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="sync-url-input">Google Apps Script Web App URL (ลงท้ายด้วย /exec)</label>
-          <input id="sync-url-input" type="url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="sync-pin-input">รหัส PIN (ถ้าตั้งไว้ใน Code.gs — ไม่ตั้งให้ปล่อยว่าง)</label>
-          <input id="sync-pin-input" type="password" class="form-input" placeholder="ปล่อยว่างหากไม่ได้ตั้ง PIN" />
-        </div>
-
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn-primary" onclick="saveSyncConfig()" style="flex:1;">ทดสอบและเชื่อมต่อ</button>
-          <button type="button" class="btn-secondary" onclick="pushAllToCloud()">ส่งข้อมูลทั้งหมดขึ้น Sheet</button>
-          <button type="button" class="btn-secondary btn-danger" onclick="disconnectCloud()">ตัดการเชื่อมต่อ</button>
-        </div>
-
-        <details style="margin-top:4px;">
-          <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);">วิธีตั้งค่า Apps Script (ทำครั้งแรกครั้งเดียว ~2 นาที)</summary>
-          <ol class="step-list" style="margin-top:10px;">
-            <li>เปิด Google Sheet ด้านบน แล้วไปที่เมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong></li>
-            <li>ลบโค้ดเดิมทั้งหมด แล้วคัดลอกโค้ดจากไฟล์ <strong>Code.gs</strong> มาวาง แล้วกดบันทึก (Ctrl+S)</li>
-            <li>กด <strong>ทำให้ใช้งานได้ (Deploy) → การทำให้ใช้งานได้รายการใหม่ (New deployment)</strong></li>
-            <li>เลือกประเภทเป็น <strong>เว็บแอป (Web app)</strong> ตั้งค่า <strong>ดำเนินการในฐานะ: ฉัน (Me)</strong> และ <strong>ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน (Anyone)</strong> แล้วกด Deploy พร้อมอนุญาตสิทธิ์ Sheets &amp; Drive</li>
-            <li>นำ <strong>URL ของเว็บแอป (/exec)</strong> มาวางในช่องด้านบนแล้วกด <strong>ทดสอบและเชื่อมต่อ</strong></li>
-          </ol>
-        </details>
-      </div>
-    </div>
-  </div>
-
-  <!-- Backup / Import Modal -->
+  <!-- Local Storage & Backup Modal -->
   <div id="backup-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
     <div class="modal modal-sm">
       <div class="modal-head">
-        <h2 id="backup-modal-title">สำรอง &amp; นำเข้าข้อมูล (JSON)</h2>
+        <h2 id="backup-modal-title">พื้นที่จัดเก็บในเว็บแอป &amp; สำรองข้อมูล</h2>
         <button type="button" class="btn-ghost" onclick="closeBackupModal()" aria-label="ปิด">✕</button>
       </div>
       <div class="modal-body">
-        <p style="font-family:var(--font-body);font-size:14.5px;color:var(--text-secondary);">
-          ส่งออกข้อมูลคลิปทั้งหมดเป็นไฟล์ JSON เพื่อเก็บสำรองไว้ในเครื่อง หรือนำเข้าไฟล์ JSON เดิมกลับมาใช้งานได้ทุกเมื่อ
-        </p>
+        <div class="stat-row">
+          <div class="stat-tile">
+            <div class="stat-tile-num" id="stat-clips">0</div>
+            <div class="stat-tile-label">จำนวนคลิปทั้งหมด</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-num" id="stat-files">0</div>
+            <div class="stat-tile-label">ไฟล์สื่อในเว็บแอป</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-num" id="stat-size">0 MB</div>
+            <div class="stat-tile-label">พื้นที่ใช้งาน</div>
+          </div>
+        </div>
+
+        <div class="info-box">
+          ข้อมูลรายละเอียดทั้งหมดและไฟล์วิดีโอ/ภาพที่คุณแนบจะถูกบันทึกไว้ในเบราว์เซอร์ของเครื่องนี้โดยตรง (<strong>localStorage + IndexedDB</strong>) ไม่ส่งออกไปยัง Google Sheets หรือเซิร์ฟเวอร์ภายนอก
+        </div>
+
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="btn-primary" onclick="exportJsonBackup()" style="flex:1;">ดาวน์โหลดไฟล์สำรอง (.json)</button>
+          <button type="button" class="btn-primary" onclick="exportJsonBackup()" style="flex:1;">ส่งออกรายละเอียด (.json)</button>
           <label class="btn-secondary" style="flex:1;cursor:pointer;">
             นำเข้าไฟล์ (.json)
             <input type="file" accept="application/json,.json" style="display:none" onchange="importJsonBackup(event)" />
           </label>
         </div>
-        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;">
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:12.5px;color:var(--text-muted);">ต้องการโหลดคลิปตัวอย่างกลับมาดูโครงสร้าง?</span>
           <button type="button" class="btn-secondary" onclick="loadSampleClip()">เพิ่มคลิปตัวอย่าง 1 รายการ</button>
         </div>
@@ -1782,8 +1764,9 @@
   <!-- Image Lightbox -->
   <div id="lightbox" class="lightbox-backdrop" onclick="closeLightbox(event)">
     <img id="lightbox-img" src="" alt="ภาพที่เจนได้" />
-    <div style="display:flex;align-items:center;gap:12px;">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
       <span id="lightbox-caption" style="color:#fff;font-size:13px;"></span>
+      <a id="lightbox-download" href="#" download class="btn-header" style="display:none;">⬇️ ดาวน์โหลดภาพ</a>
       <a id="lightbox-open" href="#" target="_blank" rel="noopener" class="btn-header">เปิดต้นฉบับ ↗</a>
       <button type="button" class="btn-header" onclick="closeLightbox()">ปิด</button>
     </div>
@@ -1794,9 +1777,10 @@
 
   <script>
     const STORAGE_KEY = 'clip_studio_vault_records_v1';
-    const CONFIG_KEY = 'clip_studio_vault_config_v1';
     const THEME_KEY = 'clip_studio_vault_theme_v1';
-    const MAX_DIRECT_UPLOAD_MB = 35;
+    const IDB_NAME = 'ClipStudioVaultMediaDB';
+    const IDB_STORE = 'mediaBlobs';
+    const IDB_VERSION = 1;
 
     const STATUS_LIST = ['ร่าง', 'กำลังสร้างช็อต', 'ตัดต่อ/รอลง', 'เสร็จสมบูรณ์'];
     const STATUS_CLASS = {
@@ -1806,6 +1790,13 @@
       'เสร็จสมบูรณ์': 'status-done'
     };
 
+    const VIDEO_SLOTS = ['fullVideo', 'shot1Video', 'shot2Video', 'shot3Video'];
+    const IMAGE_SLOTS = ['shot1Image', 'shot2Image', 'shot3Image'];
+    const CORE_MEDIA_SLOTS = [...VIDEO_SLOTS, ...IMAGE_SLOTS];
+
+    let idbInstance = null;
+    const blobUrlCache = new Map(); // blobId -> { objectUrl, name, size, type }
+
     let state = {
       records: [],
       selectedId: null,
@@ -1813,9 +1804,200 @@
       activeTab: 'details', // 'details' | 'media'
       activeShotFilter: 'all', // 'all' | '0' | '1' | '2'
       openVideoPreviews: {},
-      config: { apiUrl: '', apiPin: '' },
-      uploadingSlot: null
+      savingSlot: null,
+      storageStats: { fileCount: 0, totalBytes: 0 }
     };
+
+    /* ================= IndexedDB Media Storage ================= */
+    function openMediaDB() {
+      if (idbInstance) return Promise.resolve(idbInstance);
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('เบราว์เซอร์ไม่รองรับ IndexedDB'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            const store = db.createObjectStore(IDB_STORE, { keyPath: 'blobId' });
+            store.createIndex('clipId', 'clipId', { unique: false });
+          }
+        };
+        req.onsuccess = (ev) => {
+          idbInstance = ev.target.result;
+          resolve(idbInstance);
+        };
+        req.onerror = () => reject(req.error || new Error('ไม่สามารถเปิดฐานข้อมูลไฟล์ในเว็บแอปได้'));
+      });
+    }
+
+    async function idbPutBlob(record) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(record);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('บันทึกไฟล์ไม่สำเร็จ'));
+      });
+    }
+
+    async function idbGetBlob(blobId) {
+      if (!blobId) return null;
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(blobId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbDeleteBlob(blobId) {
+      if (!blobId) return;
+      if (blobUrlCache.has(blobId)) {
+        URL.revokeObjectURL(blobUrlCache.get(blobId).objectUrl);
+        blobUrlCache.delete(blobId);
+      }
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(blobId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbDeleteBlobsForClip(clipId) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        const idx = store.index('clipId');
+        const req = idx.openCursor(IDBKeyRange.only(clipId));
+        req.onsuccess = (ev) => {
+          const cursor = ev.target.result;
+          if (cursor) {
+            const bId = cursor.value.blobId;
+            if (blobUrlCache.has(bId)) {
+              URL.revokeObjectURL(blobUrlCache.get(bId).objectUrl);
+              blobUrlCache.delete(bId);
+            }
+            cursor.delete();
+            cursor.continue();
+          }
+        };
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function refreshStorageStats() {
+      try {
+        const db = await openMediaDB();
+        const stats = await new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.openCursor();
+          let fileCount = 0;
+          let totalBytes = 0;
+          req.onsuccess = (ev) => {
+            const cursor = ev.target.result;
+            if (cursor) {
+              fileCount++;
+              totalBytes += Number(cursor.value.size || (cursor.value.blob && cursor.value.blob.size) || 0);
+              cursor.continue();
+            } else {
+              resolve({ fileCount, totalBytes });
+            }
+          };
+          req.onerror = () => reject(req.error);
+        });
+        state.storageStats = stats;
+        updateStorageLabels();
+      } catch (e) {
+        updateStorageLabels();
+      }
+    }
+
+    async function ensureClipBlobsLoaded(clip) {
+      if (!clip || !clip.media) return;
+      const neededIds = [];
+      CORE_MEDIA_SLOTS.forEach((slot) => {
+        const item = clip.media[slot];
+        if (item && item.blobId && !blobUrlCache.has(item.blobId)) {
+          neededIds.push(item.blobId);
+        }
+      });
+      (clip.media.extraImages || []).forEach((img) => {
+        if (img && img.blobId && !blobUrlCache.has(img.blobId)) {
+          neededIds.push(img.blobId);
+        }
+      });
+
+      if (neededIds.length === 0) return;
+
+      await Promise.all(neededIds.map(async (bId) => {
+        try {
+          const rec = await idbGetBlob(bId);
+          if (rec && rec.blob) {
+            const objectUrl = URL.createObjectURL(rec.blob);
+            blobUrlCache.set(bId, {
+              objectUrl,
+              name: rec.name || '',
+              size: rec.size || rec.blob.size || 0,
+              type: rec.type || rec.blob.type || ''
+            });
+          }
+        } catch (e) {}
+      }));
+    }
+
+    function formatBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n <= 0) return '0 B';
+      if (n < 1024) return `${n} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+      return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+    }
+
+    function updateStorageLabels() {
+      const { fileCount, totalBytes } = state.storageStats;
+      const pill = document.getElementById('storage-pill-text');
+      const side = document.getElementById('sidebar-storage-label');
+      const sizeStr = formatBytes(totalBytes);
+      if (pill) {
+        pill.textContent = fileCount > 0 ? `เก็บในแอป • ${sizeStr}` : 'เก็บในเว็บแอป';
+      }
+      if (side) {
+        side.textContent = fileCount > 0 ? `${fileCount} ไฟล์ (${sizeStr})` : 'เก็บในเว็บแอป';
+      }
+      const statClips = document.getElementById('stat-clips');
+      const statFiles = document.getElementById('stat-files');
+      const statSize = document.getElementById('stat-size');
+      if (statClips) statClips.textContent = String(state.records.length);
+      if (statFiles) statFiles.textContent = String(fileCount);
+      if (statSize) statSize.textContent = sizeStr;
+    }
+
+    /* ================= Data Model ================= */
+    function emptyMediaSlot() {
+      return { url: '', blobId: '', fileName: '', fileSize: 0 };
+    }
+
+    function normalizeMediaSlot(val) {
+      if (!val) return emptyMediaSlot();
+      if (typeof val === 'string') {
+        return { url: val.trim(), blobId: '', fileName: '', fileSize: 0 };
+      }
+      return {
+        url: String(val.url || '').trim(),
+        blobId: String(val.blobId || '').trim(),
+        fileName: String(val.fileName || val.name || '').trim(),
+        fileSize: Number(val.fileSize || 0)
+      };
+    }
 
     function createEmptyClip(prefillTitle = '') {
       const now = formatNow();
@@ -1836,16 +2018,14 @@
         ],
         cta: '',
         nextTopics: '',
-        driveFolderUrl: '',
-        driveFolderId: '',
         media: {
-          fullVideo: '',
-          shot1Video: '',
-          shot2Video: '',
-          shot3Video: '',
-          shot1Image: '',
-          shot2Image: '',
-          shot3Image: '',
+          fullVideo: emptyMediaSlot(),
+          shot1Video: emptyMediaSlot(),
+          shot2Video: emptyMediaSlot(),
+          shot3Video: emptyMediaSlot(),
+          shot1Image: emptyMediaSlot(),
+          shot2Image: emptyMediaSlot(),
+          shot3Image: emptyMediaSlot(),
           extraImages: []
         }
       };
@@ -1885,16 +2065,14 @@
         ],
         cta: 'ถ้าชอบไอเดียแต่งห้องโทนอบอุ่นแบบนี้ กดติดตามไว้ได้เลย และคอมเมนต์บอกหน่อยว่าอยากให้จัดมุมไหนต่อ!',
         nextTopics: 'จัดโต๊ะทำงานมินิมอลงบไม่เกิน 1,500 บาท\nเลือกอุณหภูมิแสงไฟห้องนอนให้หลับสบายขึ้น\n5 ต้นไม้ฟอกอากาศที่เลี้ยงในห้องแอร์รอดง่ายที่สุด',
-        driveFolderUrl: '',
-        driveFolderId: '',
         media: {
-          fullVideo: '',
-          shot1Video: '',
-          shot2Video: '',
-          shot3Video: '',
-          shot1Image: '',
-          shot2Image: '',
-          shot3Image: '',
+          fullVideo: emptyMediaSlot(),
+          shot1Video: emptyMediaSlot(),
+          shot2Video: emptyMediaSlot(),
+          shot3Video: emptyMediaSlot(),
+          shot1Image: emptyMediaSlot(),
+          shot2Image: emptyMediaSlot(),
+          shot3Image: emptyMediaSlot(),
           extraImages: []
         }
       };
@@ -1918,7 +2096,7 @@
     function normalizeRecord(raw) {
       const base = createEmptyClip();
       const shots = Array.isArray(raw.shots) ? raw.shots : [];
-      const media = raw.media || {};
+      const m = raw.media || {};
       return {
         ...base,
         ...raw,
@@ -1929,29 +2107,31 @@
           flowPrompt: String((shots[i] && shots[i].flowPrompt) || '')
         })),
         media: {
-          fullVideo: String(media.fullVideo || ''),
-          shot1Video: String(media.shot1Video || ''),
-          shot2Video: String(media.shot2Video || ''),
-          shot3Video: String(media.shot3Video || ''),
-          shot1Image: String(media.shot1Image || ''),
-          shot2Image: String(media.shot2Image || ''),
-          shot3Image: String(media.shot3Image || ''),
-          extraImages: Array.isArray(media.extraImages) ? media.extraImages.map((item) => {
-            if (typeof item === 'string') return { name: '', url: item };
-            return { name: String(item.name || ''), url: String(item.url || '') };
-          }).filter((x) => x.url) : []
+          fullVideo: normalizeMediaSlot(m.fullVideo),
+          shot1Video: normalizeMediaSlot(m.shot1Video),
+          shot2Video: normalizeMediaSlot(m.shot2Video),
+          shot3Video: normalizeMediaSlot(m.shot3Video),
+          shot1Image: normalizeMediaSlot(m.shot1Image),
+          shot2Image: normalizeMediaSlot(m.shot2Image),
+          shot3Image: normalizeMediaSlot(m.shot3Image),
+          extraImages: Array.isArray(m.extraImages) ? m.extraImages.map((item) => {
+            if (typeof item === 'string') return { name: '', url: item, blobId: '', fileSize: 0 };
+            return {
+              name: String(item.name || item.fileName || '').trim(),
+              url: String(item.url || '').trim(),
+              blobId: String(item.blobId || '').trim(),
+              fileSize: Number(item.fileSize || 0)
+            };
+          }).filter((x) => x.url || x.blobId) : []
         }
       };
     }
 
-    function loadLocalState() {
-      try {
-        const savedCfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}');
-        if (savedCfg && typeof savedCfg === 'object') {
-          state.config = { apiUrl: savedCfg.apiUrl || '', apiPin: savedCfg.apiPin || '' };
-        }
-      } catch (e) {}
+    function isSlotFilled(slotObj) {
+      return !!(slotObj && (slotObj.url || slotObj.blobId));
+    }
 
+    function loadLocalState() {
       try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
         if (Array.isArray(saved) && saved.length > 0) {
@@ -1977,10 +2157,6 @@
 
     function saveLocalRecords() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.records));
-    }
-
-    function saveLocalConfig() {
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(state.config));
     }
 
     /* Theme */
@@ -2049,7 +2225,7 @@
       }
     }
 
-    /* Google Drive & Media Preview Helpers */
+    /* Media Preview Helpers */
     function extractDriveFileId(url) {
       const s = String(url || '').trim();
       if (!s) return '';
@@ -2064,8 +2240,11 @@
       return '';
     }
 
-    function getImagePreviewUrl(url) {
-      const s = String(url || '').trim();
+    function getImagePreviewUrl(slotObj) {
+      if (slotObj && slotObj.blobId && blobUrlCache.has(slotObj.blobId)) {
+        return blobUrlCache.get(slotObj.blobId).objectUrl;
+      }
+      const s = String((slotObj && slotObj.url) || '').trim();
       if (!s) return '';
       const driveId = extractDriveFileId(s);
       if (driveId) {
@@ -2074,8 +2253,12 @@
       return s;
     }
 
-    function getVideoEmbedHtml(url) {
-      const s = String(url || '').trim();
+    function getVideoEmbedHtml(slotObj) {
+      if (slotObj && slotObj.blobId && blobUrlCache.has(slotObj.blobId)) {
+        const objUrl = blobUrlCache.get(slotObj.blobId).objectUrl;
+        return `<video src="${escapeHtml(objUrl)}" controls playsinline></video>`;
+      }
+      const s = String((slotObj && slotObj.url) || '').trim();
       if (!s) return '';
       const driveId = extractDriveFileId(s);
       if (driveId) {
@@ -2095,10 +2278,24 @@
 
     function countMediaAssets(clip) {
       const m = clip.media || {};
-      const videos = [m.fullVideo, m.shot1Video, m.shot2Video, m.shot3Video].filter(Boolean).length;
-      const images = [m.shot1Image, m.shot2Image, m.shot3Image].filter(Boolean).length + (m.extraImages ? m.extraImages.length : 0);
-      const coreFilled = [m.fullVideo, m.shot1Video, m.shot2Video, m.shot3Video, m.shot1Image, m.shot2Image, m.shot3Image].filter(Boolean).length;
-      return { videos, images, coreFilled, totalFilled: videos + images };
+      const videos = VIDEO_SLOTS.filter((k) => isSlotFilled(m[k])).length;
+      const images = IMAGE_SLOTS.filter((k) => isSlotFilled(m[k])).length + (m.extraImages ? m.extraImages.length : 0);
+      const coreFilled = CORE_MEDIA_SLOTS.filter((k) => isSlotFilled(m[k])).length;
+      let localFiles = 0;
+      let localBytes = 0;
+      CORE_MEDIA_SLOTS.forEach((k) => {
+        if (m[k] && m[k].blobId) {
+          localFiles++;
+          localBytes += Number(m[k].fileSize || 0);
+        }
+      });
+      (m.extraImages || []).forEach((img) => {
+        if (img && img.blobId) {
+          localFiles++;
+          localBytes += Number(img.fileSize || 0);
+        }
+      });
+      return { videos, images, coreFilled, totalFilled: videos + images, localFiles, localBytes };
     }
 
     function parseTags(tagStr) {
@@ -2107,7 +2304,6 @@
         .flatMap((part) => {
           const trimmed = part.trim();
           if (!trimmed) return [];
-          // Handle space-separated #tags if no commas were used
           if (trimmed.includes('#') && trimmed.split('#').length > 2) {
             return trimmed.split(/\s+/).filter(Boolean);
           }
@@ -2117,7 +2313,7 @@
         .filter(Boolean);
     }
 
-    /* Render Filters & Sidebar List */
+    /* ================= Render Sidebar ================= */
     function renderFilters() {
       const counts = { 'ทั้งหมด': state.records.length };
       STATUS_LIST.forEach((st) => {
@@ -2173,7 +2369,7 @@
       listEl.innerHTML = filtered.map((rec) => {
         const isActive = rec.id === state.selectedId;
         const m = rec.media || {};
-        const imgCount = [m.shot1Image, m.shot2Image, m.shot3Image].filter(Boolean).length + (m.extraImages ? m.extraImages.length : 0);
+        const imgCount = IMAGE_SLOTS.filter((k) => isSlotFilled(m[k])).length + (m.extraImages ? m.extraImages.length : 0);
         const statusCls = STATUS_CLASS[rec.status] || 'status-draft';
         return `
           <button class="clip-item ${isActive ? 'active' : ''}" onclick="selectClip('${escapeHtml(rec.id)}')">
@@ -2182,10 +2378,10 @@
               <span class="status-badge ${statusCls}">${escapeHtml(rec.status || 'ร่าง')}</span>
             </div>
             <div class="asset-dots">
-              <span class="asset-chip ${m.fullVideo ? 'ready' : ''}">เต็ม</span>
-              <span class="asset-chip ${m.shot1Video ? 'ready' : ''}">ช1</span>
-              <span class="asset-chip ${m.shot2Video ? 'ready' : ''}">ช2</span>
-              <span class="asset-chip ${m.shot3Video ? 'ready' : ''}">ช3</span>
+              <span class="asset-chip ${isSlotFilled(m.fullVideo) ? 'ready' : ''}">เต็ม</span>
+              <span class="asset-chip ${isSlotFilled(m.shot1Video) ? 'ready' : ''}">ช1</span>
+              <span class="asset-chip ${isSlotFilled(m.shot2Video) ? 'ready' : ''}">ช2</span>
+              <span class="asset-chip ${isSlotFilled(m.shot3Video) ? 'ready' : ''}">ช3</span>
               <span class="asset-chip ${imgCount > 0 ? 'ready' : ''}">ภาพ ${imgCount}</span>
             </div>
             <div class="clip-item-meta">
@@ -2197,11 +2393,15 @@
       }).join('');
     }
 
-    function selectClip(id) {
+    async function selectClip(id) {
       state.selectedId = id;
       state.openVideoPreviews = {};
       document.getElementById('workspace').classList.add('mobile-detail');
       renderList();
+      const clip = getSelectedClip();
+      if (state.activeTab === 'media' && clip) {
+        await ensureClipBlobsLoaded(clip);
+      }
       renderDetail();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2210,8 +2410,12 @@
       document.getElementById('workspace').classList.remove('mobile-detail');
     }
 
-    function setDetailTab(tab) {
+    async function setDetailTab(tab) {
       state.activeTab = tab;
+      const clip = getSelectedClip();
+      if (tab === 'media' && clip) {
+        await ensureClipBlobsLoaded(clip);
+      }
       renderDetail();
     }
 
@@ -2224,7 +2428,7 @@
       return state.records.find((r) => r.id === state.selectedId) || null;
     }
 
-    /* Render Detail Workspace */
+    /* ================= Render Detail Workspace ================= */
     function renderDetail() {
       const panel = document.getElementById('detail-panel');
       const clip = getSelectedClip();
@@ -2239,7 +2443,7 @@
               </svg>
             </div>
             <h2>เริ่มเก็บรายละเอียดคลิป AI ของคุณ</h2>
-            <p>เก็บครบทั้งชื่อคลิป, คำอธิบาย, แท็ก, บท/พากย์/Prompt ภาพ/Prompt Flow สำหรับ 3 ช็อต, CTA, หัวข้อแนะนำต่อไป และไฟล์คลิป/ภาพที่เจนได้ในที่เดียว</p>
+            <p>เก็บครบทั้งชื่อคลิป, คำอธิบาย, แท็ก, บท/พากย์/Prompt ภาพ/Prompt Flow สำหรับ 3 ช็อต, CTA, หัวข้อแนะนำต่อไป และไฟล์คลิป/ภาพที่เจนได้ไว้ในเว็บแอปโดยตรง</p>
             <button class="btn-primary" onclick="openEditor()">+ สร้างรายละเอียดคลิปแรก</button>
           </div>
         `;
@@ -2263,7 +2467,6 @@
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <button class="btn-copy" onclick="copyText(getSelectedClip().title, this)">คัดลอกชื่อคลิป</button>
                 <button class="btn-copy" onclick="copyFullPackage(this)">คัดลอกแพ็กเกจทั้งหมด</button>
-                ${clip.driveFolderUrl ? `<a class="btn-copy" href="${escapeHtml(clip.driveFolderUrl)}" target="_blank" rel="noopener">📁 โฟลเดอร์ Drive ↗</a>` : ''}
               </div>
             </div>
 
@@ -2288,7 +2491,7 @@
           </button>
         </div>
 
-        ${state.activeTab === 'details' ? renderDetailsTab(clip) : renderMediaTab(clip)}
+        ${state.activeTab === 'details' ? renderDetailsTab(clip) : renderMediaTab(clip, assets)}
       `;
     }
 
@@ -2307,7 +2510,6 @@
       ];
 
       return `
-        <!-- Metadata Card -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">ข้อมูลเผยแพร่ (Title / Description / Tags)</h3>
@@ -2349,7 +2551,6 @@
           </div>
         </div>
 
-        <!-- 3 Shots Board -->
         <div class="shot-filter-bar">
           <h3 class="card-title">🎬 รายละเอียดการสร้างสำหรับ 3 ช็อต</h3>
           <div class="shot-tabs">
@@ -2406,7 +2607,6 @@
           `;
         }).join('')}
 
-        <!-- CTA & Next Topics -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">📣 CTA &amp; หัวข้อที่แนะนำต่อไป</h3>
@@ -2441,125 +2641,139 @@
       `;
     }
 
-    function renderVideoSlotCard(slotKey, label, badgeText, url) {
-      const isFilled = !!url;
-      const isUploading = state.uploadingSlot === slotKey;
-      const previewOpen = !!state.openVideoPreviews[slotKey];
+    function renderVideoSlotCard(slotKey, label, badgeText, slotObj) {
+      const slot = normalizeMediaSlot(slotObj);
+      const hasBlob = !!(slot.blobId && blobUrlCache.has(slot.blobId));
+      const hasUrl = !!slot.url;
+      const isFilled = hasBlob || hasUrl;
+      const isSaving = state.savingSlot === slotKey;
+      const previewOpen = hasBlob ? (state.openVideoPreviews[slotKey] !== false) : !!state.openVideoPreviews[slotKey];
 
       return `
         <div class="media-slot ${isFilled ? 'filled' : ''}">
           <div class="media-slot-head">
             <span class="media-slot-title">${label}</span>
-            <span class="media-status-dot ${isFilled ? 'ready' : ''}">${isFilled ? 'มีไฟล์แล้ว' : badgeText}</span>
+            <span class="media-status-dot ${isFilled ? 'ready' : ''}">${hasBlob ? 'เก็บไฟล์ในแอปแล้ว' : hasUrl ? 'มีลิงก์แล้ว' : badgeText}</span>
           </div>
 
+          ${hasBlob ? `
+            <div class="stored-file-pill">
+              <span class="stored-file-name" title="${escapeHtml(slot.fileName)}">🎬 ${escapeHtml(slot.fileName || 'video.mp4')}</span>
+              <span class="stored-file-size">${formatBytes(slot.fileSize)}</span>
+            </div>
+          ` : ''}
+
+          ${isFilled && previewOpen ? `
+            <div class="video-preview-frame">${getVideoEmbedHtml(slot)}</div>
+          ` : ''}
+
           <div class="media-url-row">
-            <input id="media-input-${slotKey}" type="url" class="input-sm" value="${escapeHtml(url)}" placeholder="วางลิงก์คลิป (Drive / YouTube / URL)..." onchange="saveMediaSlotUrl('${slotKey}', this.value)" />
+            <input id="media-input-${slotKey}" type="url" class="input-sm" value="${escapeHtml(slot.url)}" placeholder="หรือวางลิงก์คลิป (URL / YouTube / Drive)..." onchange="saveMediaSlotUrl('${slotKey}', this.value)" />
             <button class="btn-secondary" style="height:34px;padding:0 10px;font-size:12px;" onclick="saveMediaSlotUrl('${slotKey}', document.getElementById('media-input-${slotKey}').value)">บันทึก</button>
           </div>
 
           <div class="media-actions">
-            <button class="btn-upload" ${isUploading ? 'disabled' : ''} onclick="triggerDriveUpload('${slotKey}', 'video/*')">
-              ${isUploading ? '⏳ กำลังอัปโหลด...' : '⬆️ อัปโหลดขึ้น Drive'}
+            <button class="btn-upload" ${isSaving ? 'disabled' : ''} onclick="triggerLocalFilePick('${slotKey}', 'video/*', false)">
+              ${isSaving ? '⏳ กำลังบันทึก...' : hasBlob ? '🔄 เปลี่ยนไฟล์วิดีโอ' : '📁 เพิ่มไฟล์เก็บในแอป'}
             </button>
-            ${isFilled ? `
-              <a class="btn-copy" href="${escapeHtml(url)}" target="_blank" rel="noopener">เปิด ↗</a>
-              <button class="btn-copy" onclick="copyText(getSelectedClip().media['${slotKey}'], this)">คัดลอกลิงก์</button>
-              <button class="btn-copy" onclick="toggleVideoPreview('${slotKey}')">${previewOpen ? 'ซ่อนพรีวิว' : '▶ พรีวิว'}</button>
-              <button class="btn-ghost btn-danger" onclick="saveMediaSlotUrl('${slotKey}', '')">ล้าง</button>
+            ${hasBlob ? `
+              <button class="btn-copy" onclick="downloadStoredBlob('${escapeHtml(slot.blobId)}', '${escapeHtml(slot.fileName || slotKey + '.mp4').replace(/'/g, "\\'")}')">⬇️ ดาวน์โหลด</button>
+              <button class="btn-copy" onclick="toggleVideoPreview('${slotKey}', true)">${previewOpen ? 'ซ่อนวิดีโอ' : '▶ เปิดวิดีโอ'}</button>
+              <button class="btn-ghost btn-danger" onclick="removeMediaBlob('${slotKey}')">ลบไฟล์</button>
+            ` : ''}
+            ${hasUrl ? `
+              <a class="btn-copy" href="${escapeHtml(slot.url)}" target="_blank" rel="noopener">เปิดลิงก์ ↗</a>
+              <button class="btn-copy" onclick="copyText(getSelectedClip().media['${slotKey}'].url, this)">คัดลอกลิงก์</button>
+              ${!hasBlob ? `<button class="btn-copy" onclick="toggleVideoPreview('${slotKey}', false)">${previewOpen ? 'ซ่อนพรีวิว' : '▶ พรีวิว'}</button>` : ''}
+              <button class="btn-ghost btn-danger" onclick="saveMediaSlotUrl('${slotKey}', '')">ล้างลิงก์</button>
             ` : ''}
           </div>
-
-          ${isFilled && previewOpen ? `
-            <div class="video-preview-frame">${getVideoEmbedHtml(url)}</div>
-          ` : ''}
         </div>
       `;
     }
 
-    function renderShotImageCard(slotKey, label, url) {
-      const isFilled = !!url;
-      const isUploading = state.uploadingSlot === slotKey;
-      const thumbUrl = getImagePreviewUrl(url);
+    function renderShotImageCard(slotKey, label, slotObj) {
+      const slot = normalizeMediaSlot(slotObj);
+      const hasBlob = !!(slot.blobId && blobUrlCache.has(slot.blobId));
+      const hasUrl = !!slot.url;
+      const isFilled = hasBlob || hasUrl;
+      const isSaving = state.savingSlot === slotKey;
+      const thumbUrl = getImagePreviewUrl(slot);
+      const origUrl = hasBlob ? thumbUrl : slot.url;
 
       return `
         <div class="media-slot ${isFilled ? 'filled' : ''}">
           <div class="media-slot-head">
             <span class="media-slot-title">${label}</span>
-            <span class="media-status-dot ${isFilled ? 'ready' : ''}">${isFilled ? 'พร้อมใช้งาน' : 'รอภาพ'}</span>
+            <span class="media-status-dot ${isFilled ? 'ready' : ''}">${hasBlob ? 'เก็บไฟล์ในแอปแล้ว' : hasUrl ? 'มีลิงก์แล้ว' : 'รอภาพ'}</span>
           </div>
 
-          <div class="img-thumb-box ${isFilled ? 'has-img' : ''}" ${isFilled ? `onclick="openLightbox('${escapeHtml(thumbUrl)}', '${escapeHtml(url)}', '${escapeHtml(label)}')"` : ''}>
+          <div class="img-thumb-box ${isFilled ? 'has-img' : ''}" ${isFilled ? `onclick="openLightbox('${escapeHtml(thumbUrl)}', '${escapeHtml(origUrl)}', '${escapeHtml(slot.fileName || label)}', '${escapeHtml(slot.blobId)}', '${escapeHtml(slot.fileName || label + '.png')}')"` : ''}>
             ${isFilled
               ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(label)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span>มีลิงก์ภาพแล้ว (กดเปิดเพื่อดูต้นฉบับ)</span>'" />`
-              : `<span>ยังไม่มีภาพ</span>`
+              : `<span>ยังไม่มีภาพ<br/>กดเพิ่มไฟล์หรือวางลิงก์ด้านล่าง</span>`
             }
           </div>
 
+          ${hasBlob ? `
+            <div class="stored-file-pill">
+              <span class="stored-file-name" title="${escapeHtml(slot.fileName)}">🖼️ ${escapeHtml(slot.fileName || 'image.png')}</span>
+              <span class="stored-file-size">${formatBytes(slot.fileSize)}</span>
+            </div>
+          ` : ''}
+
           <div class="media-url-row">
-            <input id="media-input-${slotKey}" type="url" class="input-sm" value="${escapeHtml(url)}" placeholder="วางลิงก์ภาพ (Drive / URL)..." onchange="saveMediaSlotUrl('${slotKey}', this.value)" />
+            <input id="media-input-${slotKey}" type="url" class="input-sm" value="${escapeHtml(slot.url)}" placeholder="หรือวางลิงก์ภาพ (URL)..." onchange="saveMediaSlotUrl('${slotKey}', this.value)" />
             <button class="btn-secondary" style="height:34px;padding:0 10px;font-size:12px;" onclick="saveMediaSlotUrl('${slotKey}', document.getElementById('media-input-${slotKey}').value)">บันทึก</button>
           </div>
 
           <div class="media-actions">
-            <button class="btn-upload" ${isUploading ? 'disabled' : ''} onclick="triggerDriveUpload('${slotKey}', 'image/*')">
-              ${isUploading ? '⏳ กำลังอัปโหลด...' : '⬆️ อัปโหลดขึ้น Drive'}
+            <button class="btn-upload" ${isSaving ? 'disabled' : ''} onclick="triggerLocalFilePick('${slotKey}', 'image/*', false)">
+              ${isSaving ? '⏳ กำลังบันทึก...' : hasBlob ? '🔄 เปลี่ยนภาพ' : '📁 เพิ่มภาพเก็บในแอป'}
             </button>
-            ${isFilled ? `
-              <a class="btn-copy" href="${escapeHtml(url)}" target="_blank" rel="noopener">เปิด ↗</a>
-              <button class="btn-copy" onclick="copyText(getSelectedClip().media['${slotKey}'], this)">คัดลอก</button>
-              <button class="btn-ghost btn-danger" onclick="saveMediaSlotUrl('${slotKey}', '')">ล้าง</button>
+            ${hasBlob ? `
+              <button class="btn-copy" onclick="downloadStoredBlob('${escapeHtml(slot.blobId)}', '${escapeHtml(slot.fileName || slotKey + '.png').replace(/'/g, "\\'")}')">⬇️ โหลด</button>
+              <button class="btn-ghost btn-danger" onclick="removeMediaBlob('${slotKey}')">ลบไฟล์</button>
+            ` : ''}
+            ${hasUrl ? `
+              <a class="btn-copy" href="${escapeHtml(slot.url)}" target="_blank" rel="noopener">เปิด ↗</a>
+              <button class="btn-copy" onclick="copyText(getSelectedClip().media['${slotKey}'].url, this)">คัดลอก</button>
+              <button class="btn-ghost btn-danger" onclick="saveMediaSlotUrl('${slotKey}', '')">ล้างลิงก์</button>
             ` : ''}
           </div>
         </div>
       `;
     }
 
-    function renderMediaTab(clip) {
+    function renderMediaTab(clip, assets) {
       const m = clip.media || {};
-      const connected = !!state.config.apiUrl;
-      const isUploadingExtra = state.uploadingSlot === 'extraImage';
+      const isSavingExtra = state.savingSlot === 'extraImage';
 
       return `
-        <!-- Drive Folder Banner -->
-        <div class="drive-banner">
-          <div class="drive-banner-info">
-            <div class="drive-banner-icon">
+        <div class="vault-banner">
+          <div class="vault-banner-info">
+            <div class="vault-banner-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+                <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
               </svg>
             </div>
             <div>
-              <div style="font-size:14px;font-weight:700;">โฟลเดอร์ Google Drive ประจำคลิปนี้</div>
+              <div style="font-size:14px;font-weight:700;">คลังเก็บสื่อในเว็บแอป (ไม่ต้องเชื่อมต่อภายนอก)</div>
               <div style="font-size:12px;color:var(--text-secondary);">
-                ${clip.driveFolderUrl
-                  ? 'จัดแยกโฟลเดอร์อัตโนมัติพร้อมอัปโหลดไฟล์ (ไฟล์ใหญ่กว่า 35MB วางลงโฟลเดอร์แล้วกดสแกนดึงลิงก์ได้เลย)'
-                  : connected
-                    ? 'ยังไม่ได้สร้างโฟลเดอร์ย่อย (ระบบจะสร้างให้อัตโนมัติเมื่อกดปุ่มสร้างโฟลเดอร์หรืออัปโหลดไฟล์แรก)'
-                    : 'เชื่อมต่อ Google Apps Script ก่อนเพื่อเปิดใช้งานการอัปโหลดและสร้างโฟลเดอร์อัตโนมัติ (วางลิงก์ URL ได้ทันที)'}
+                คลิปนี้เก็บไฟล์ในแอปแล้ว <strong>${assets.localFiles} ไฟล์ (${formatBytes(assets.localBytes)})</strong> — รองรับทั้งเลือกไฟล์วิดีโอ/ภาพจากเครื่องมาเก็บเปิดเล่นในแอป และวางลิงก์ URL
               </div>
             </div>
           </div>
-          <div class="drive-banner-actions">
-            ${clip.driveFolderUrl ? `
-              <a class="btn-secondary" href="${escapeHtml(clip.driveFolderUrl)}" target="_blank" rel="noopener">📁 เปิดโฟลเดอร์ Drive ↗</a>
-              <button class="btn-secondary" onclick="scanClipDriveFolder()">🔄 สแกนไฟล์ในโฟลเดอร์</button>
-            ` : `
-              <button class="btn-primary" onclick="ensureClipDriveFolder()">📁 สร้างโฟลเดอร์ Drive</button>
-            `}
-          </div>
         </div>
 
-        <!-- Full Video -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">🎬 คลิปเต็ม (Full Video)</h3>
-            <span style="font-size:12px;color:var(--text-muted);">อัปโหลดตรงได้สูงสุด ${MAX_DIRECT_UPLOAD_MB}MB/ไฟล์ หรือวางลิงก์ Drive/YouTube</span>
+            <span style="font-size:12px;color:var(--text-muted);">เก็บไฟล์วิดีโอในเว็บแอปเปิดเล่นได้ทันที หรือวางลิงก์ URL</span>
           </div>
           ${renderVideoSlotCard('fullVideo', 'วิดีโอตัวเต็ม (ตัดต่อเสร็จแล้ว)', 'รอคลิปเต็ม', m.fullVideo)}
         </div>
 
-        <!-- 3 Shot Videos -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">🎞️ คลิปแยกทั้ง 3 ช็อต (Flow / Video Clips)</h3>
@@ -2571,11 +2785,10 @@
           </div>
         </div>
 
-        <!-- Generated Images -->
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">🖼️ ภาพที่เจนได้ (Generated Images)</h3>
-            <span style="font-size:12px;color:var(--text-muted);">คลิกที่ภาพเพื่อขยายดูเต็มจอ</span>
+            <span style="font-size:12px;color:var(--text-muted);">คลิกที่ภาพเพื่อขยายเต็มจอ</span>
           </div>
 
           <div class="media-grid-3">
@@ -2587,32 +2800,35 @@
           <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
               <strong style="font-size:13.5px;">ภาพที่เจนได้เพิ่มเติม / ตัวเลือกสำรอง (${(m.extraImages || []).length} ภาพ)</strong>
-              <button class="btn-upload" ${isUploadingExtra ? 'disabled' : ''} onclick="triggerDriveUpload('extraImage', 'image/*')">
-                ${isUploadingExtra ? '⏳ กำลังอัปโหลด...' : '⬆️ อัปโหลดภาพเพิ่มเติมขึ้น Drive'}
+              <button class="btn-upload" ${isSavingExtra ? 'disabled' : ''} onclick="triggerLocalFilePick('extraImage', 'image/*', true)">
+                ${isSavingExtra ? '⏳ กำลังบันทึก...' : '📁 เพิ่มไฟล์ภาพเก็บในแอป (เลือกได้หลายภาพ)'}
               </button>
             </div>
 
             <div class="add-extra-bar">
               <input id="extra-img-name" type="text" class="input-sm" style="flex:1;min-width:140px;" placeholder="ชื่อภาพ/หมายเหตุ (ไม่บังคับ)" />
-              <input id="extra-img-url" type="url" class="input-sm" style="flex:2;min-width:200px;" placeholder="วางลิงก์ภาพเพิ่มเติม (Google Drive / URL)..." />
+              <input id="extra-img-url" type="url" class="input-sm" style="flex:2;min-width:200px;" placeholder="หรือวางลิงก์ภาพเพิ่มเติม (URL)..." />
               <button class="btn-secondary" style="height:34px;" onclick="addExtraImageLink()">+ เพิ่มลิงก์ภาพ</button>
             </div>
 
             ${(m.extraImages && m.extraImages.length > 0) ? `
               <div class="extra-gallery">
                 ${m.extraImages.map((img, idx) => {
-                  const thumb = getImagePreviewUrl(img.url);
+                  const hasBlob = !!(img.blobId && blobUrlCache.has(img.blobId));
+                  const thumb = getImagePreviewUrl(img);
+                  const origUrl = hasBlob ? thumb : img.url;
                   const caption = img.name || `ภาพเพิ่มเติม #${idx + 1}`;
                   return `
                     <div class="extra-img-card">
-                      <div class="img-thumb-box has-img" style="border:none;border-radius:0;" onclick="openLightbox('${escapeHtml(thumb)}', '${escapeHtml(img.url)}', '${escapeHtml(caption)}')">
+                      <div class="img-thumb-box has-img" style="border:none;border-radius:0;" onclick="openLightbox('${escapeHtml(thumb)}', '${escapeHtml(origUrl)}', '${escapeHtml(caption)}', '${escapeHtml(img.blobId || '')}', '${escapeHtml(caption)}')">
                         <img src="${escapeHtml(thumb)}" alt="${escapeHtml(caption)}" loading="lazy" onerror="this.style.display='none';this.parentElement.innerHTML='<span>เปิดดูภาพ ↗</span>'" />
                       </div>
                       <div class="extra-img-card-body">
-                        <span class="extra-img-name" title="${escapeHtml(caption)}">${escapeHtml(caption)}</span>
-                        <div style="display:flex;gap:4px;">
-                          <a class="btn-ghost" style="height:24px;padding:0 6px;" href="${escapeHtml(img.url)}" target="_blank" rel="noopener" title="เปิดต้นฉบับ">↗</a>
-                          <button class="btn-ghost" style="height:24px;padding:0 6px;" onclick="copyText('${escapeHtml(img.url).replace(/'/g, "\\'")}', null)" title="คัดลอกลิงก์">📋</button>
+                        <span class="extra-img-name" title="${escapeHtml(caption)}">${escapeHtml(caption)}${img.fileSize ? ` (${formatBytes(img.fileSize)})` : ''}</span>
+                        <div style="display:flex;gap:3px;">
+                          ${hasBlob ? `<button class="btn-ghost" style="height:24px;padding:0 6px;" onclick="downloadStoredBlob('${escapeHtml(img.blobId)}', '${escapeHtml(caption).replace(/'/g, "\\'")}')" title="ดาวน์โหลด">⬇️</button>` : ''}
+                          ${img.url ? `<a class="btn-ghost" style="height:24px;padding:0 6px;" href="${escapeHtml(img.url)}" target="_blank" rel="noopener" title="เปิดต้นฉบับ">↗</a>` : ''}
+                          ${img.url ? `<button class="btn-ghost" style="height:24px;padding:0 6px;" onclick="copyText('${escapeHtml(img.url).replace(/'/g, "\\'")}', null)" title="คัดลอกลิงก์">📋</button>` : ''}
                           <button class="btn-ghost btn-danger" style="height:24px;padding:0 6px;" onclick="removeExtraImage(${idx})" title="ลบ">✕</button>
                         </div>
                       </div>
@@ -2626,12 +2842,138 @@
       `;
     }
 
-    function toggleVideoPreview(slotKey) {
-      state.openVideoPreviews[slotKey] = !state.openVideoPreviews[slotKey];
+    function toggleVideoPreview(slotKey, defaultOpen) {
+      const current = state.openVideoPreviews[slotKey] === undefined ? defaultOpen : state.openVideoPreviews[slotKey];
+      state.openVideoPreviews[slotKey] = !current;
       renderDetail();
     }
 
-    /* Copy Bundles */
+    /* ================= Local File Upload / Download / Delete ================= */
+    function triggerLocalFilePick(slotKey, acceptMime, allowMultiple) {
+      const clip = getSelectedClip();
+      if (!clip) return;
+      const input = document.getElementById('hidden-file-input');
+      input.value = '';
+      input.accept = acceptMime;
+      input.multiple = !!allowMultiple;
+      input.onchange = async (ev) => {
+        const files = Array.from(ev.target.files || []);
+        if (files.length === 0) return;
+        await storeFilesLocally(clip, slotKey, files);
+      };
+      input.click();
+    }
+
+    async function storeFilesLocally(clip, slotKey, files) {
+      state.savingSlot = slotKey;
+      renderDetail();
+
+      try {
+        if (slotKey === 'extraImage') {
+          for (const file of files) {
+            const blobId = `blob_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+            await idbPutBlob({
+              blobId,
+              clipId: clip.id,
+              slot: 'extraImage',
+              name: file.name,
+              type: file.type || 'image/png',
+              size: file.size,
+              blob: file,
+              createdAt: formatNow()
+            });
+            const objectUrl = URL.createObjectURL(file);
+            blobUrlCache.set(blobId, { objectUrl, name: file.name, size: file.size, type: file.type });
+            clip.media.extraImages.push({
+              name: file.name,
+              url: '',
+              blobId,
+              fileSize: file.size
+            });
+          }
+          showToast(`บันทึก ${files.length} ภาพลงในเว็บแอปเรียบร้อยแล้ว`, 'success');
+        } else {
+          const file = files[0];
+          const oldBlobId = clip.media[slotKey] && clip.media[slotKey].blobId;
+          const blobId = `blob_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+          await idbPutBlob({
+            blobId,
+            clipId: clip.id,
+            slot: slotKey,
+            name: file.name,
+            type: file.type || 'application/octet-stream',
+            size: file.size,
+            blob: file,
+            createdAt: formatNow()
+          });
+          if (oldBlobId) {
+            await idbDeleteBlob(oldBlobId);
+          }
+          const objectUrl = URL.createObjectURL(file);
+          blobUrlCache.set(blobId, { objectUrl, name: file.name, size: file.size, type: file.type });
+          clip.media[slotKey] = {
+            ...(normalizeMediaSlot(clip.media[slotKey])),
+            blobId,
+            fileName: file.name,
+            fileSize: file.size
+          };
+          state.openVideoPreviews[slotKey] = true;
+          showToast(`บันทึกไฟล์ "${file.name}" (${formatBytes(file.size)}) ลงในเว็บแอปแล้ว`, 'success');
+        }
+
+        clip.updatedAt = formatNow();
+        saveLocalRecords();
+        await refreshStorageStats();
+      } catch (err) {
+        showToast('บันทึกไฟล์ไม่สำเร็จ: ' + (err.message || err), 'error');
+      } finally {
+        state.savingSlot = null;
+        renderList();
+        renderDetail();
+      }
+    }
+
+    async function removeMediaBlob(slotKey) {
+      const clip = getSelectedClip();
+      if (!clip || !clip.media[slotKey]) return;
+      const blobId = clip.media[slotKey].blobId;
+      if (!blobId) return;
+      await idbDeleteBlob(blobId);
+      clip.media[slotKey].blobId = '';
+      clip.media[slotKey].fileName = '';
+      clip.media[slotKey].fileSize = 0;
+      clip.updatedAt = formatNow();
+      saveLocalRecords();
+      await refreshStorageStats();
+      renderList();
+      renderDetail();
+      showToast('ลบไฟล์ออกจากพื้นที่เว็บแอปแล้ว', 'info');
+    }
+
+    async function downloadStoredBlob(blobId, fallbackName) {
+      if (!blobId) return;
+      try {
+        let entry = blobUrlCache.get(blobId);
+        if (!entry) {
+          const rec = await idbGetBlob(blobId);
+          if (!rec || !rec.blob) {
+            showToast('ไม่พบไฟล์ในพื้นที่จัดเก็บ', 'error');
+            return;
+          }
+          const objectUrl = URL.createObjectURL(rec.blob);
+          entry = { objectUrl, name: rec.name || fallbackName };
+          blobUrlCache.set(blobId, entry);
+        }
+        const a = document.createElement('a');
+        a.href = entry.objectUrl;
+        a.download = entry.name || fallbackName || 'media';
+        a.click();
+      } catch (e) {
+        showToast('ดาวน์โหลดไฟล์ไม่สำเร็จ', 'error');
+      }
+    }
+
+    /* ================= Copy Bundles ================= */
     function copyMetadataBundle(btn) {
       const c = getSelectedClip();
       if (!c) return;
@@ -2688,7 +3030,7 @@
       copyText(text, btn);
     }
 
-    /* CRUD Operations */
+    /* ================= CRUD Operations ================= */
     function quickChangeStatus(newStatus) {
       const clip = getSelectedClip();
       if (!clip) return;
@@ -2697,7 +3039,6 @@
       saveLocalRecords();
       renderFilters();
       renderList();
-      syncRecordToCloud(clip);
       showToast(`เปลี่ยนสถานะเป็น "${newStatus}" แล้ว`, 'success');
     }
 
@@ -2705,13 +3046,13 @@
       const clip = getSelectedClip();
       if (!clip) return;
       const url = String(rawUrl || '').trim();
-      if (clip.media[slotKey] === url) return;
-      clip.media[slotKey] = url;
+      clip.media[slotKey] = normalizeMediaSlot(clip.media[slotKey]);
+      if (clip.media[slotKey].url === url) return;
+      clip.media[slotKey].url = url;
       clip.updatedAt = formatNow();
       saveLocalRecords();
       renderList();
       renderDetail();
-      syncRecordToCloud(clip);
       showToast(url ? 'บันทึกลิงก์สื่อเรียบร้อยแล้ว' : 'ล้างลิงก์สื่อแล้ว', 'success');
     }
 
@@ -2727,25 +3068,29 @@
       }
       clip.media.extraImages.push({
         name: (nameInput.value || '').trim() || `ภาพเพิ่มเติม #${clip.media.extraImages.length + 1}`,
-        url
+        url,
+        blobId: '',
+        fileSize: 0
       });
       clip.updatedAt = formatNow();
       saveLocalRecords();
       renderList();
       renderDetail();
-      syncRecordToCloud(clip);
       showToast('เพิ่มลิงก์ภาพเรียบร้อยแล้ว', 'success');
     }
 
-    function removeExtraImage(idx) {
+    async function removeExtraImage(idx) {
       const clip = getSelectedClip();
       if (!clip) return;
-      clip.media.extraImages.splice(idx, 1);
+      const removed = clip.media.extraImages.splice(idx, 1)[0];
+      if (removed && removed.blobId) {
+        await idbDeleteBlob(removed.blobId);
+        await refreshStorageStats();
+      }
       clip.updatedAt = formatNow();
       saveLocalRecords();
       renderList();
       renderDetail();
-      syncRecordToCloud(clip);
       showToast('ลบภาพออกจากรายการแล้ว', 'info');
     }
 
@@ -2768,35 +3113,48 @@
       copy.title = (copy.title || 'คลิป') + ' (สำเนา)';
       copy.createdAt = formatNow();
       copy.updatedAt = formatNow();
-      copy.driveFolderId = '';
-      copy.driveFolderUrl = '';
+      // ไม่ผูก blobId ซ้ำกับต้นฉบับเพื่อป้องกันการลบชนกัน
+      CORE_MEDIA_SLOTS.forEach((k) => {
+        copy.media[k].blobId = '';
+        copy.media[k].fileName = '';
+        copy.media[k].fileSize = 0;
+      });
+      copy.media.extraImages = copy.media.extraImages.filter((img) => !!img.url).map((img) => ({
+        name: img.name,
+        url: img.url,
+        blobId: '',
+        fileSize: 0
+      }));
+
       state.records.unshift(copy);
       state.selectedId = copy.id;
       saveLocalRecords();
       renderFilters();
       renderList();
       renderDetail();
-      syncRecordToCloud(copy);
       showToast('ทำสำเนาคลิปเรียบร้อยแล้ว', 'success');
     }
 
-    function deleteClip(id) {
+    async function deleteClip(id) {
       const clip = state.records.find((r) => r.id === id);
       if (!clip) return;
-      if (!confirm(`ต้องการลบ "${clip.title || 'คลิปนี้'}" ออกจากคลังใช่หรือไม่?\n(ไฟล์ใน Google Drive จะไม่ถูกลบ)`)) return;
+      if (!confirm(`ต้องการลบ "${clip.title || 'คลิปนี้'}" และไฟล์สื่อทั้งหมดของคลิปนี้ออกจากเว็บแอปใช่หรือไม่?`)) return;
+      try {
+        await idbDeleteBlobsForClip(id);
+      } catch (e) {}
       state.records = state.records.filter((r) => r.id !== id);
       if (state.selectedId === id) {
         state.selectedId = state.records[0] ? state.records[0].id : null;
       }
       saveLocalRecords();
+      await refreshStorageStats();
       renderFilters();
       renderList();
       renderDetail();
-      deleteRecordFromCloud(id);
-      showToast('ลบรายการคลิปเรียบร้อยแล้ว', 'info');
+      showToast('ลบรายการคลิปและไฟล์สื่อเรียบร้อยแล้ว', 'info');
     }
 
-    /* Editor Modal */
+    /* ================= Editor Modal ================= */
     function openEditor(editId = null, prefillTitle = '') {
       const modal = document.getElementById('editor-modal');
       const isEdit = !!editId;
@@ -2881,11 +3239,10 @@
       if (!editId) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      syncRecordToCloud(record);
       showToast(editId ? 'อัปเดตรายละเอียดคลิปแล้ว' : 'สร้างรายการคลิปใหม่แล้ว', 'success');
     }
 
-    /* Smart Paste AI Parser */
+    /* ================= Smart Paste AI Parser ================= */
     function toggleSmartPaste() {
       const el = document.getElementById('smart-paste-panel');
       el.style.display = el.style.display === 'none' ? 'flex' : 'none';
@@ -2924,7 +3281,6 @@
         const line = lines[i];
         const clean = stripMd(line);
 
-        // Detect Shot headers (Shot 1 / ช็อต 1 / ฉาก 1)
         const shotMatch = clean.match(/^(?:🎬\s*|🎥\s*|📌\s*)?(?:ช็อต(?:ที่)?|ฉาก(?:ที่)?|shot)\s*([123])\b[:\s\-–—]*(.*)$/i);
         if (shotMatch && !/prompt/i.test(clean)) {
           currentShot = Number(shotMatch[1]) - 1;
@@ -2932,7 +3288,6 @@
           continue;
         }
 
-        // Detect top-level & shot fields
         const matchers = [
           { key: 'title', re: /^(?:📌\s*|🎯\s*)?(?:ชื่อคลิป(?:\s*\(Title\))?|Title)\s*[:：]\s*(.*)$/i },
           { key: 'description', re: /^(?:📄\s*|📝\s*)?(?:คำอธิบาย(?:\s*\(Description\))?|Description)\s*[:：]\s*(.*)$/i },
@@ -2953,7 +3308,6 @@
             const val = (res[1] || '').trim();
             if (m.shotField) {
               if (currentShot < 0) currentShot = 0;
-              // If this shot already has this field filled and it's script, auto-advance shot!
               if (m.key === 'script' && parsed.shots[currentShot].script && currentShot < 2) {
                 currentShot += 1;
               }
@@ -3011,320 +3365,9 @@
       }
     }
 
-    /* Cloud Sync & Google Drive API */
-    function updateSyncUI() {
-      const btn = document.getElementById('btn-sync-modal');
-      const label = document.getElementById('sync-status-text');
-      const refreshBtn = document.getElementById('btn-sync-now');
-      const sidebarMeta = document.getElementById('last-sync-label');
-
-      if (state.config.apiUrl) {
-        btn.classList.add('connected');
-        label.textContent = 'เชื่อมแล้ว';
-        refreshBtn.style.display = 'inline-flex';
-        sidebarMeta.textContent = 'ซิงก์ Google Sheets';
-      } else {
-        btn.classList.remove('connected');
-        label.textContent = 'เชื่อม Google';
-        refreshBtn.style.display = 'none';
-        sidebarMeta.textContent = 'บันทึกในเครื่อง';
-      }
-    }
-
-    async function callApiPost(payload) {
-      if (!state.config.apiUrl) {
-        throw new Error('ยังไม่ได้เชื่อมต่อ Google Apps Script URL');
-      }
-      const res = await fetch(state.config.apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...payload, pin: state.config.apiPin || '' })
-      });
-      const data = await res.json();
-      if (!data.ok) {
-        throw new Error(data.error || 'เกิดข้อผิดพลาดจาก Google Apps Script');
-      }
-      return data;
-    }
-
-    async function callApiGet() {
-      if (!state.config.apiUrl) {
-        throw new Error('ยังไม่ได้เชื่อมต่อ Google Apps Script URL');
-      }
-      const sep = state.config.apiUrl.includes('?') ? '&' : '?';
-      const url = `${state.config.apiUrl}${sep}pin=${encodeURIComponent(state.config.apiPin || '')}&_t=${Date.now()}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (!data.ok) {
-        throw new Error(data.error || 'ไม่สามารถอ่านข้อมูลจาก Google Sheets ได้');
-      }
-      return data;
-    }
-
-    async function syncFromCloud(showFeedback = false) {
-      if (!state.config.apiUrl) return;
-      const icon = document.getElementById('sync-refresh-icon');
-      if (icon) icon.classList.add('spin');
-      try {
-        const data = await callApiGet();
-        if (Array.isArray(data.records)) {
-          if (data.records.length > 0) {
-            state.records = data.records.map(normalizeRecord).reverse();
-            if (!state.records.some((r) => r.id === state.selectedId)) {
-              state.selectedId = state.records[0] ? state.records[0].id : null;
-            }
-            saveLocalRecords();
-            renderFilters();
-            renderList();
-            renderDetail();
-          }
-        }
-        document.getElementById('last-sync-label').textContent = `ซิงก์ล่าสุด ${formatNow().slice(11)}`;
-        if (showFeedback) {
-          showToast(`ดึงข้อมูลจาก Google Sheets สำเร็จ (${data.count || 0} คลิป)`, 'success');
-        }
-      } catch (err) {
-        if (showFeedback) showToast('ซิงก์ไม่สำเร็จ: ' + err.message, 'error');
-      } finally {
-        if (icon) icon.classList.remove('spin');
-      }
-    }
-
-    async function syncRecordToCloud(record) {
-      if (!state.config.apiUrl) return;
-      try {
-        await callApiPost({ action: 'upsert', record });
-        document.getElementById('last-sync-label').textContent = `ซิงก์แล้ว ${formatNow().slice(11)}`;
-      } catch (err) {
-        showToast('บันทึกในเครื่องแล้ว แต่ซิงก์ขึ้น Sheet ไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    async function deleteRecordFromCloud(id) {
-      if (!state.config.apiUrl) return;
-      try {
-        await callApiPost({ action: 'delete', id });
-      } catch (err) {
-        showToast('ลบในเครื่องแล้ว แต่ลบใน Sheet ไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    async function ensureClipDriveFolder() {
-      const clip = getSelectedClip();
-      if (!clip) return;
-      if (!state.config.apiUrl) {
-        showToast('กรุณาเชื่อมต่อ Google Apps Script ก่อนสร้างโฟลเดอร์ Drive อัตโนมัติ', 'info');
-        openSyncModal();
-        return;
-      }
-      try {
-        showToast('กำลังสร้างโฟลเดอร์ Google Drive...', 'info');
-        const res = await callApiPost({
-          action: 'ensure_folder',
-          clipId: clip.id,
-          title: clip.title,
-          driveFolderId: clip.driveFolderId
-        });
-        clip.driveFolderId = res.folderId;
-        clip.driveFolderUrl = res.folderUrl;
-        clip.updatedAt = formatNow();
-        saveLocalRecords();
-        renderDetail();
-        await syncRecordToCloud(clip);
-        showToast(`สร้างโฟลเดอร์ "${res.folderName}" เรียบร้อยแล้ว`, 'success');
-      } catch (err) {
-        showToast('สร้างโฟลเดอร์ไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    function triggerDriveUpload(slotKey, acceptMime) {
-      const clip = getSelectedClip();
-      if (!clip) return;
-      if (!state.config.apiUrl) {
-        showToast('กรุณาเชื่อมต่อ Google Apps Script ก่อนอัปโหลดไฟล์ขึ้น Drive (หรือวางลิงก์ URL ได้เลย)', 'info');
-        openSyncModal();
-        return;
-      }
-      const input = document.getElementById('hidden-file-input');
-      input.value = '';
-      input.accept = acceptMime;
-      input.onchange = (ev) => {
-        const file = ev.target.files && ev.target.files[0];
-        if (file) uploadFileToDrive(clip, slotKey, file);
-      };
-      input.click();
-    }
-
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || '');
-          const commaIdx = result.indexOf(',');
-          resolve(commaIdx !== -1 ? result.slice(commaIdx + 1) : result);
-        };
-        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์ได้'));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadFileToDrive(clip, slotKey, file) {
-      const sizeMb = file.size / (1024 * 1024);
-      if (sizeMb > MAX_DIRECT_UPLOAD_MB) {
-        showToast(`ไฟล์มีขนาด ${sizeMb.toFixed(1)} MB (เกินลิมิตอัปโหลดตรง ${MAX_DIRECT_UPLOAD_MB} MB) — แนะนำเปิดโฟลเดอร์ Drive อัปโหลดตรงแล้วกด "สแกนไฟล์ในโฟลเดอร์"`, 'error');
-        return;
-      }
-
-      state.uploadingSlot = slotKey;
-      renderDetail();
-      showToast(`กำลังอัปโหลด "${file.name}" (${sizeMb.toFixed(1)} MB) ขึ้น Google Drive...`, 'info');
-
-      try {
-        const base64Data = await readFileAsBase64(file);
-        const res = await callApiPost({
-          action: 'upload_media',
-          clipId: clip.id,
-          title: clip.title,
-          driveFolderId: clip.driveFolderId,
-          slot: slotKey,
-          fileName: file.name,
-          mimeType: file.type || 'application/octet-stream',
-          base64Data
-        });
-
-        clip.driveFolderId = res.folderId || clip.driveFolderId;
-        clip.driveFolderUrl = res.folderUrl || clip.driveFolderUrl;
-
-        if (slotKey === 'extraImage') {
-          clip.media.extraImages.push({ name: res.fileName || file.name, url: res.fileUrl });
-        } else {
-          clip.media[slotKey] = res.fileUrl;
-        }
-        clip.updatedAt = formatNow();
-        saveLocalRecords();
-        await syncRecordToCloud(clip);
-        showToast(`อัปโหลด "${res.fileName}" เข้า Google Drive สำเร็จ!`, 'success');
-      } catch (err) {
-        showToast('อัปโหลดไม่สำเร็จ: ' + err.message, 'error');
-      } finally {
-        state.uploadingSlot = null;
-        renderList();
-        renderDetail();
-      }
-    }
-
-    async function scanClipDriveFolder() {
-      const clip = getSelectedClip();
-      if (!clip || !state.config.apiUrl) return;
-      try {
-        showToast('กำลังสแกนไฟล์ในโฟลเดอร์ Google Drive...', 'info');
-        const res = await callApiPost({
-          action: 'scan_folder',
-          clipId: clip.id,
-          title: clip.title,
-          driveFolderId: clip.driveFolderId
-        });
-
-        clip.driveFolderId = res.folderId || clip.driveFolderId;
-        clip.driveFolderUrl = res.folderUrl || clip.driveFolderUrl;
-        const matched = res.matched || {};
-        let updated = 0;
-
-        ['fullVideo', 'shot1Video', 'shot2Video', 'shot3Video', 'shot1Image', 'shot2Image', 'shot3Image'].forEach((k) => {
-          if (matched[k] && !clip.media[k]) {
-            clip.media[k] = matched[k];
-            updated++;
-          }
-        });
-
-        if (Array.isArray(matched.extraImages)) {
-          const existingUrls = new Set(clip.media.extraImages.map((x) => x.url));
-          matched.extraImages.forEach((img) => {
-            if (!existingUrls.has(img.url)) {
-              clip.media.extraImages.push(img);
-              updated++;
-            }
-          });
-        }
-
-        clip.updatedAt = formatNow();
-        saveLocalRecords();
-        await syncRecordToCloud(clip);
-        renderList();
-        renderDetail();
-        showToast(`พบไฟล์ทั้งหมด ${(res.files || []).length} ไฟล์ (ดึงเพิ่มเข้าช่องอัตโนมัติ ${updated} รายการ)`, 'success');
-      } catch (err) {
-        showToast('สแกนโฟลเดอร์ไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    /* Sync Modal Controls */
-    function openSyncModal() {
-      document.getElementById('sync-url-input').value = state.config.apiUrl || '';
-      document.getElementById('sync-pin-input').value = state.config.apiPin || '';
-      document.getElementById('sync-modal').classList.add('open');
-    }
-
-    function closeSyncModal() {
-      document.getElementById('sync-modal').classList.remove('open');
-    }
-
-    async function saveSyncConfig() {
-      const url = document.getElementById('sync-url-input').value.trim();
-      const pin = document.getElementById('sync-pin-input').value.trim();
-      if (!url || !url.startsWith('https://script.google.com/')) {
-        showToast('กรุณากรอก URL ของ Google Apps Script ที่ขึ้นต้นด้วย https://script.google.com/', 'error');
-        return;
-      }
-      state.config = { apiUrl: url, apiPin: pin };
-      saveLocalConfig();
-      updateSyncUI();
-
-      try {
-        showToast('กำลังทดสอบการเชื่อมต่อ...', 'info');
-        const data = await callApiGet();
-        if (Array.isArray(data.records) && data.records.length > 0) {
-          state.records = data.records.map(normalizeRecord).reverse();
-          state.selectedId = state.records[0].id;
-          saveLocalRecords();
-          renderFilters();
-          renderList();
-          renderDetail();
-        }
-        closeSyncModal();
-        showToast(`เชื่อมต่อสำเร็จ! พบข้อมูลในชีต ${data.count || 0} คลิป`, 'success');
-      } catch (err) {
-        showToast('เชื่อมต่อไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    async function pushAllToCloud() {
-      if (!state.config.apiUrl) {
-        showToast('กรุณาวาง URL และเชื่อมต่อก่อนส่งข้อมูล', 'error');
-        return;
-      }
-      if (!confirm(`ต้องการส่งข้อมูลทั้ง ${state.records.length} คลิปในเครื่องไปแทนที่ข้อมูลใน Google Sheets ใช่หรือไม่?`)) return;
-      try {
-        showToast('กำลังส่งข้อมูลขึ้น Google Sheets...', 'info');
-        const ordered = [...state.records].reverse();
-        const res = await callApiPost({ action: 'replace_all', records: ordered });
-        showToast(`ส่งข้อมูลขึ้น Google Sheets สำเร็จ (${res.count} คลิป)`, 'success');
-        closeSyncModal();
-      } catch (err) {
-        showToast('ส่งข้อมูลไม่สำเร็จ: ' + err.message, 'error');
-      }
-    }
-
-    function disconnectCloud() {
-      state.config = { apiUrl: '', apiPin: '' };
-      saveLocalConfig();
-      updateSyncUI();
-      closeSyncModal();
-      showToast('ตัดการเชื่อมต่อ Google Sheets แล้ว (ข้อมูลในเครื่องยังอยู่ครบ)', 'info');
-    }
-
-    /* Backup Modal */
-    function openBackupModal() {
+    /* ================= Backup & Storage Modal ================= */
+    async function openBackupModal() {
+      await refreshStorageStats();
       document.getElementById('backup-modal').classList.add('open');
     }
 
@@ -3344,7 +3387,7 @@
       a.download = `clip-studio-vault-${formatNow().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('ดาวน์โหลดไฟล์สำรองเรียบร้อยแล้ว', 'success');
+      showToast('ดาวน์โหลดไฟล์สำรองรายละเอียด (.json) เรียบร้อยแล้ว', 'success');
     }
 
     function importJsonBackup(ev) {
@@ -3389,11 +3432,24 @@
       showToast('เพิ่มคลิปตัวอย่างเรียบร้อยแล้ว', 'success');
     }
 
-    /* Lightbox */
-    function openLightbox(previewUrl, origUrl, caption) {
+    /* ================= Lightbox ================= */
+    function openLightbox(previewUrl, origUrl, caption, blobId, fileName) {
       document.getElementById('lightbox-img').src = previewUrl;
-      document.getElementById('lightbox-open').href = origUrl || previewUrl;
+      const openBtn = document.getElementById('lightbox-open');
+      const dlBtn = document.getElementById('lightbox-download');
       document.getElementById('lightbox-caption').textContent = caption || '';
+
+      if (blobId) {
+        dlBtn.style.display = 'inline-flex';
+        dlBtn.href = previewUrl;
+        dlBtn.download = fileName || 'image.png';
+        openBtn.style.display = 'none';
+      } else {
+        dlBtn.style.display = 'none';
+        openBtn.style.display = 'inline-flex';
+        openBtn.href = origUrl || previewUrl;
+      }
+
       document.getElementById('lightbox').classList.add('open');
     }
 
@@ -3415,15 +3471,20 @@
       }
     });
 
-    /* Init */
-    loadLocalState();
-    updateSyncUI();
-    renderFilters();
-    renderList();
-    renderDetail();
-    if (state.config.apiUrl) {
-      syncFromCloud(false);
+    /* ================= Init ================= */
+    async function initApp() {
+      loadLocalState();
+      renderFilters();
+      renderList();
+      const clip = getSelectedClip();
+      if (clip) {
+        await ensureClipBlobsLoaded(clip);
+      }
+      await refreshStorageStats();
+      renderDetail();
     }
+
+    initApp();
   </script>
 </body>
 </html>

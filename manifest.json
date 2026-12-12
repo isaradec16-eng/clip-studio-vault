@@ -1,7 +1,7 @@
 {
   "name": "Clip Studio Vault — คลังเก็บคลิป AI 3 ช็อต",
   "short_name": "Clip Vault",
-  "description": "คลังเก็บลิงก์ บท พากย์ Prompt ภาพ Prompt Flow 3 ช็อต CTA และไฟล์คลิปเต็ม/คลิปแยก/ภาพที่เจนได้ เชื่อม Google Sheets & Drive",
+  "description": "เว็บแอปเก็บรายละเอียดการสร้างคลิป AI 3 ช็อต และไฟล์คลิปเต็ม คลิปแยก 3 ช็อต ภาพที่เจนได้ ไว้ในเว็บแอปโดยตรง",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F7F5F0",
