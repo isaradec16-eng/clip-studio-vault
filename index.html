@@ -353,6 +353,31 @@
       background: var(--danger);
       color: #FFFFFF;
     }
+    .clip-item-share {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(200, 75, 49, 0.25);
+      transition: all 0.15s;
+    }
+    .clip-item-share:hover {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-share {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(200, 75, 49, 0.35);
+      font-weight: 600;
+    }
+    .btn-share:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
 
     /* Main Split Workspace */
     .workspace {
@@ -1895,6 +1920,45 @@ create policy "allow_room_sync" on clip_vault_sync
     </div>
   </div>
 
+  <!-- Cross-Device Share Clip Modal -->
+  <div id="share-clip-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-clip-title">
+    <div class="modal modal-sm" style="max-width:580px;">
+      <div class="modal-head">
+        <h2 id="share-clip-title">📤 ส่งคลิปไปแอป / อีกเครื่อง</h2>
+        <button type="button" class="btn-ghost" onclick="closeShareClipModal()" aria-label="ปิด">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-block" style="background:var(--accent-soft);border-color:rgba(200, 75, 49, 0.28);">
+          <div class="field-label" style="color:var(--accent);margin-bottom:4px;">คลิปที่กำลังจะส่งข้ามเครื่อง</div>
+          <div id="share-clip-name" style="font-size:15.5px;font-weight:700;color:var(--text);"></div>
+        </div>
+
+        <div class="info-box">
+          ส่งลิงก์ด้านล่างไปเปิดบนมือถือหรือคอมอีกเครื่อง (ผ่าน LINE / แชท / บันทึกส่วนตัว) ระบบจะดึงรายละเอียดครบ 3 ช็อตและ <strong>ตรวจจับรวมเข้าตาม "ชื่อคลิป" ให้อัตโนมัติ</strong> โดยไม่สร้างซ้ำและไม่ลบไฟล์สื่อเดิม
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn-primary" style="height:40px;" onclick="triggerNativeShareForModal()">📤 แชร์ผ่าน LINE / แชท / เมนูแชร์ของเครื่อง</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-secondary" style="flex:1;" onclick="copyText(document.getElementById('share-web-url').value, this)">📋 คัดลอกลิงก์เปิดเว็บ / แอป</button>
+            <button type="button" class="btn-secondary" style="flex:1;" onclick="copyText(document.getElementById('share-app-url').value, this)">📱 คัดลอกลิงก์เปิดแอป Android ตรง</button>
+          </div>
+          <button type="button" class="btn-secondary" onclick="exportSingleClipJson()">⬇️ บันทึกเฉพาะคลิปนี้เป็นไฟล์ (.json)</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="share-web-url">ลิงก์ส่งข้ามเครื่อง (ใช้ได้ทั้งเปิดใน Chrome และแอป Android)</label>
+          <input id="share-web-url" type="text" readonly class="input-sm" style="font-family:var(--font-mono);color:var(--text-secondary);" />
+        </div>
+        <input id="share-app-url" type="hidden" />
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:12px;color:var(--text-muted);">ไม่ต้องล็อกอิน • ไม่ต้องสมัครสมาชิก</span>
+        <button type="button" class="btn-secondary" onclick="closeShareClipModal()">ปิด</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Image Lightbox -->
   <div id="lightbox" class="lightbox-backdrop" onclick="closeLightbox(event)">
     <img id="lightbox-img" src="" alt="ภาพที่เจนได้" />
@@ -2487,7 +2551,10 @@ create policy "allow_room_sync" on clip_vault_sync
             </div>
             <div class="clip-item-meta">
               <span>${escapeHtml(rec.platform || 'YouTube Shorts')} • ${escapeHtml((rec.updatedAt || rec.createdAt || '').slice(0, 10))}</span>
-              <button type="button" class="clip-item-delete" onclick="event.stopPropagation(); deleteClip('${escapeHtml(rec.id)}')" title="ลบโปรเจกต์นี้">🗑️ ลบ</button>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <button type="button" class="clip-item-share" onclick="event.stopPropagation(); openShareClipModal('${escapeHtml(rec.id)}')" title="ส่งคลิปนี้ไปแอปหรืออีกเครื่อง">📤 ส่ง</button>
+                <button type="button" class="clip-item-delete" onclick="event.stopPropagation(); deleteClip('${escapeHtml(rec.id)}')" title="ลบโปรเจกต์นี้">🗑️ ลบ</button>
+              </div>
             </div>
           </div>
         `;
@@ -2568,7 +2635,6 @@ create policy "allow_room_sync" on clip_vault_sync
               <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <button class="btn-copy" onclick="copyText(getSelectedClip().title, this)">คัดลอกชื่อคลิป</button>
                 <button class="btn-copy" onclick="copyFullPackage(this)">คัดลอกแพ็กเกจทั้งหมด</button>
-                <button class="btn-copy" onclick="shareClipToAnotherDevice()">📤 ส่งไปแอป / อีกเครื่อง</button>
               </div>
             </div>
 
@@ -2576,6 +2642,7 @@ create policy "allow_room_sync" on clip_vault_sync
               <select class="status-select" aria-label="เปลี่ยนสถานะ" onchange="quickChangeStatus(this.value)">
                 ${STATUS_LIST.map((st) => `<option value="${escapeHtml(st)}" ${clip.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
               </select>
+              <button class="btn-secondary btn-share" onclick="openShareClipModal('${escapeHtml(clip.id)}')" title="ส่งคลิปนี้ไปเปิดบนแอปหรืออีกเครื่อง">📤 ส่งไปแอป / อีกเครื่อง</button>
               <button class="btn-secondary" onclick="openEditor('${escapeHtml(clip.id)}')">✏️ แก้ไข</button>
               <button class="btn-secondary" onclick="duplicateClip('${escapeHtml(clip.id)}')" title="ทำสำเนาโปรเจกต์นี้">คัดลอกชุด</button>
               <button class="btn-secondary btn-danger" onclick="deleteClip('${escapeHtml(clip.id)}')" title="ลบโปรเจกต์นี้">🗑️ ลบโปรเจกต์</button>
@@ -3308,6 +3375,31 @@ create policy "allow_room_sync" on clip_vault_sync
           }
         });
       });
+
+      // รวมลิงก์สื่อที่ส่งมาข้ามเครื่อง (เก็บไฟล์ blob เดิมในเครื่องไว้ครบ)
+      if (incoming.media && target.media) {
+        CORE_MEDIA_SLOTS.forEach((slotKey) => {
+          const incSlot = normalizeMediaSlot(incoming.media[slotKey]);
+          target.media[slotKey] = normalizeMediaSlot(target.media[slotKey]);
+          if (incSlot.url) {
+            target.media[slotKey].url = incSlot.url;
+          }
+        });
+        if (Array.isArray(incoming.media.extraImages) && incoming.media.extraImages.length > 0) {
+          const existingUrls = new Set((target.media.extraImages || []).map((x) => x.url).filter(Boolean));
+          incoming.media.extraImages.forEach((img) => {
+            if (img && img.url && !existingUrls.has(img.url)) {
+              target.media.extraImages.push({
+                name: String(img.name || '').trim(),
+                url: String(img.url).trim(),
+                blobId: '',
+                fileSize: 0
+              });
+              existingUrls.add(img.url);
+            }
+          });
+        }
+      }
 
       target.updatedAt = formatNow();
       return target;
@@ -4212,22 +4304,42 @@ create policy "allow_room_sync" on clip_vault_sync
       }
     }
 
-    async function shareClipToAnotherDevice() {
-      const clip = getSelectedClip();
+    let activeShareClipId = null;
+
+    function openShareClipModal(clipId) {
+      const clip = clipId ? state.records.find((r) => r.id === clipId) : getSelectedClip();
       if (!clip) return;
+      activeShareClipId = clip.id;
       const payload = buildShareableClipPayload(clip);
       const encoded = encodeBase64Utf8(JSON.stringify(payload));
-      const shareUrl = `${PUBLIC_APP_URL}#data=${encoded}`;
+      const webShareUrl = `${PUBLIC_APP_URL}#data=${encoded}`;
+      const appShareUrl = `clipvault://add?data=${encoded}`;
+
+      document.getElementById('share-clip-name').textContent = clip.title || '(ยังไม่มีชื่อคลิป)';
+      document.getElementById('share-web-url').value = webShareUrl;
+      document.getElementById('share-app-url').value = appShareUrl;
+      document.getElementById('share-clip-modal').classList.add('open');
+      triggerHaptic('LIGHT');
+    }
+
+    function closeShareClipModal() {
+      activeShareClipId = null;
+      document.getElementById('share-clip-modal').classList.remove('open');
+    }
+
+    async function triggerNativeShareForModal() {
+      const clip = activeShareClipId ? state.records.find((r) => r.id === activeShareClipId) : getSelectedClip();
+      const shareUrl = document.getElementById('share-web-url').value;
+      if (!clip || !shareUrl) return;
 
       triggerHaptic('MEDIUM');
-
       try {
         if (isCapacitorNative() && window.Capacitor.Plugins && window.Capacitor.Plugins.Share) {
           await window.Capacitor.Plugins.Share.share({
             title: clip.title || 'Clip Studio Vault',
             text: `ส่งคลิป "${clip.title}" เข้า Clip Studio Vault`,
             url: shareUrl,
-            dialogTitle: 'ส่งคลิปไปยังเว็บแอปหรืออีกเครื่อง'
+            dialogTitle: 'ส่งคลิปไปเปิดบนอีกเครื่อง'
           });
           return;
         }
@@ -4244,13 +4356,35 @@ create policy "allow_room_sync" on clip_vault_sync
       }
 
       await copyText(shareUrl, null);
-      showToast('คัดลอกลิงก์ส่งคลิปแล้ว! เปิดลิงก์นี้บนแอป iOS หรือหน้าเว็บแอปเพื่อนำเข้าและรวมตามชื่อคลิปได้เลย', 'success');
+      showToast('คัดลอกลิงก์ส่งคลิปแล้ว! ส่งลิงก์นี้ไปเปิดบนแอป Android หรือหน้าเว็บอีกเครื่องได้เลย', 'success');
+    }
+
+    function exportSingleClipJson() {
+      const clip = activeShareClipId ? state.records.find((r) => r.id === activeShareClipId) : getSelectedClip();
+      if (!clip) return;
+      const safeName = (clip.title || 'clip').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 40);
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'Clip Studio Vault',
+        records: [buildShareableClipPayload(clip)]
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safeName}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast(`บันทึกไฟล์ "${safeName}.json" เรียบร้อยแล้ว — นำไปเปิดนำเข้าในอีกเครื่องได้เลย`, 'success');
+    }
+
+    function shareClipToAnotherDevice() {
+      openShareClipModal();
     }
 
     function handleExternalAppUrl(rawUrl) {
       if (!rawUrl) return;
       try {
-        // Supports both https://isaradec16-eng.github.io/clip-studio-vault/#add?... and clipvault://add?title=...
+        // Supports https://isaradec16-eng.github.io/clip-studio-vault/#add?... , #data=... and clipvault://add?data=...
         const normalized = String(rawUrl).replace(/^clipvault:\/\//i, 'https://clipvault.local/');
         const parsedUrl = new URL(normalized);
         const queryPart = parsedUrl.search || '';
